@@ -91,7 +91,16 @@ export interface HomeResponse {
   new: Game[];
 }
 
-export type SuggestResponse = string[];
+export interface SuggestItem {
+  id: string;
+  slug: string;
+  name: string;
+  dev: string;
+  banner: string;
+  genre: string;
+}
+
+export type SuggestResponse = SuggestItem[];
 
 export type GameEventType = "click" | "play" | "impression";
 
