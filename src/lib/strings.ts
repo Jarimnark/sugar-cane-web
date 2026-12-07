@@ -241,8 +241,30 @@ export const t = {
   },
 
   settings: {
+    title: "Settings",
+    nav: "Settings",
+    profile: "Profile",
+    profileSub: "ชื่อนี้โชว์บนเกมและความคิดเห็นของคุณ",
+    photo: (name: string) => `รูปของ ${name}`,
+    bio: "แนะนำตัว",
+    login: "Login",
     lastProvider: "ต้องเหลืออย่างน้อย 1 ช่องทาง",
+    connected: "Connected",
+    onlyOne: "Connected, ช่องทางเดียวที่เหลือ",
     notConnected: "ยังไม่ได้ Connect",
+    theme: "Theme",
+    themeSub: "System จะตามการตั้งค่าของเครื่อง",
+    themes: { light: "Light", system: "System", dark: "Dark" },
+    account: "Account",
+    devices: (n: number) => `Login อยู่ ${n} เครื่อง`,
+    logoutOthers: "Logout เครื่องอื่นทั้งหมด",
+    loggedOutOthers: "Logout เครื่องอื่นแล้ว",
+    deleteAccount: "Delete account",
+    deleteTitle: "ลบบัญชีถาวร?",
+    deleteBody: (games: number) =>
+      games > 0
+        ? `เกมของคุณ ${games} เกมจะถูกเอาออกจาก Hopbu และ Login ด้วยบัญชีนี้ไม่ได้อีก เอากลับมาไม่ได้`
+        : "Login ด้วยบัญชีนี้ไม่ได้อีก และเอากลับมาไม่ได้",
   },
 } as const;
 

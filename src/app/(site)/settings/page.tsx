@@ -1,56 +1,37 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { serverApi, ApiError } from "@/lib/api";
-import type { ConnectionStatus, MyGame, SessionsSummary, User } from "@/types/api";
-import SettingsForm from "./settings-form";
+import { ApiError, serverApi } from "@/lib/api";
+import { isPublished } from "@/lib/catalog";
+import { errorForCode, t } from "@/lib/strings";
+import { SettingsView } from "./settings-view";
 
-export const metadata: Metadata = {
-  title: "Account Settings",
-};
-
+export const metadata: Metadata = { title: t.settings.title };
 export const dynamic = "force-dynamic";
 
-export default async function SettingsPage() {
-  let user: User;
-  try {
-    user = await serverApi.getSession();
-  } catch (err) {
-    if (err instanceof ApiError && err.status === 401) {
-      redirect("/login?next=/settings");
-    }
-    throw err;
-  }
+interface Props {
+  searchParams: Promise<{ connected?: string; error?: string }>;
+}
 
+export default async function SettingsPage({ searchParams }: Props) {
+  const sp = await searchParams;
+  const user = await serverApi.getSession().catch((err) => {
+    if (err instanceof ApiError && err.status === 401) redirect("/login?next=/settings");
+    throw err;
+  });
   const [connections, sessions, games] = await Promise.all([
-    safeFetch<ConnectionStatus[]>(() => serverApi.getConnections(), []),
-    safeFetch<SessionsSummary>(
-      () => serverApi.getSessions(),
-      { count: 1, current_session_id: "", sessions: [] },
-    ),
-    safeFetch<MyGame[]>(() => serverApi.getMyGames(), []),
+    serverApi.getConnections().catch(() => []),
+    serverApi.getSessions().catch(() => null),
+    serverApi.getMyGames().catch(() => []),
   ]);
 
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-10">
-      <header className="mb-10">
-        <h1 className="font-display font-extrabold text-3xl tracking-tight text-text">
-          Account settings
-        </h1>
-      </header>
-      <SettingsForm
-        user={user}
-        connections={connections}
-        sessions={sessions}
-        games={games}
-      />
-    </div>
+    <SettingsView
+      user={user}
+      connections={connections}
+      deviceCount={sessions?.count ?? 1}
+      publishedCount={games.filter(isPublished).length}
+      connected={sp.connected}
+      error={errorForCode(sp.error)}
+    />
   );
-}
-
-async function safeFetch<T>(fn: () => Promise<T>, fallback: T): Promise<T> {
-  try {
-    return await fn();
-  } catch {
-    return fallback;
-  }
 }

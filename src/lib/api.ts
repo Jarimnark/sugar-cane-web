@@ -205,8 +205,22 @@ export const browserApi = {
   createProfile: (payload: CreateProfilePayload) =>
     browserRequest<User>("/me/profile", { method: "POST", body: payload }),
   deleteAccount: () => browserRequest<void>("/me", { method: "DELETE" }),
-  linkConnection: (provider: OAuthProvider) =>
-    browserRequest<void>(`/me/connection/${provider}`, { method: "POST" }),
+  /** Connect another login: the provider's page, then back to /settings?connected= or ?error=. */
+  linkOAuth: (provider: OAuthProvider) => {
+    const base = browserBaseUrl().replace(/\/$/, "");
+    window.location.href = `${base}${API_PREFIX}/auth/${provider}/start?link=1&next=${encodeURIComponent("/settings")}`;
+  },
+  uploadAvatar: async (file: File) => {
+    const base = browserBaseUrl().replace(/\/$/, "");
+    const form = new FormData();
+    form.append("file", file);
+    const res = await fetch(`${base}${API_PREFIX}/me/avatar`, { method: "POST", body: form, credentials: "include" });
+    if (!res.ok) {
+      const text = await res.text().catch(() => "");
+      throw new ApiError(res.status, text || `upload failed with ${res.status}`, text);
+    }
+    return (await res.json()) as User;
+  },
   unlinkConnection: (provider: OAuthProvider) =>
     browserRequest<void>(`/me/connection/${provider}`, { method: "DELETE" }),
   getConnections: () => browserRequest<ConnectionStatus[]>("/me/connections"),
