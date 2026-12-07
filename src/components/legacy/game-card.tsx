@@ -61,7 +61,6 @@ export default function GameCard({ game, variant = "default", showSave }: GameCa
   }
 
   function trackClick() {
-    void browserApi.trackGameEvent(game.id, "click").catch(() => {});
   }
 
   function trackPlay() {

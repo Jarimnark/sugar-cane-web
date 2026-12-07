@@ -178,23 +178,45 @@ fieldset.hb-fieldset legend { padding: 0; margin-bottom: 4px; }
 @container (min-width: 560px) { .hb-ggrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @container (min-width: 800px) { .hb-ggrid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @container (min-width: 1100px) { .hb-ggrid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
-.hb-gcard { display: grid; gap: 10px; align-content: start; color: var(--color-text); text-decoration: none; min-width: 0; }
-.hb-gcard:hover { color: var(--color-text); }
+/* Card = a link (art + title) plus two controls that sit beside it, never inside it:
+   Save floats on the art, Like replaces the like count in the meta line. */
+.hb-gcard { position: relative; display: grid; gap: 6px; align-content: start; min-width: 0; }
+.hb-gcard__link { display: grid; gap: 10px; color: var(--color-text); text-decoration: none; min-width: 0; }
+.hb-gcard__link:hover { color: var(--color-text); }
 .hb-gcard__art { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius-md); overflow: hidden; background: var(--color-sunk); }
 .hb-gcard__art svg { width: 100%; height: 100%; display: block; transition: transform var(--dur-slow) var(--ease-out); }
-.hb-gcard:hover .hb-gcard__art svg { transform: scale(1.04); }
+.hb-gcard__link:hover .hb-gcard__art svg { transform: scale(1.04); }
 .hb-gcard__art .hb-badge { position: absolute; top: 8px; left: 8px; }
 .hb-gcard__title { font: 500 1.125rem/1.35 var(--font-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hb-gcard__meta { display: flex; justify-content: space-between; gap: var(--space-2); font-size: var(--text-body-sm); line-height: 1.5; color: var(--color-muted); margin-top: 2px; }
+.hb-gcard__meta { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); font-size: var(--text-body-sm); line-height: 1.5; color: var(--color-muted); }
 .hb-gcard__meta > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hb-gcard__likes { display: inline-flex; align-items: center; gap: 4px; flex: none; }
-.hb-gcard__likes .ic { width: 14px; height: 14px; }
-.hb-gcard:focus-visible { outline: none; }
-.hb-gcard:focus-visible .hb-gcard__art { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.hb-gcard__link:focus-visible { outline: none; }
+.hb-gcard__link:focus-visible .hb-gcard__art { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.hb-gcard__like {
+  position: relative; flex: none; display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 8px; margin: 0 -8px 0 0;
+  border: 0; border-radius: var(--radius-full); background: none; color: var(--color-muted);
+  font: 500 var(--text-body-sm)/1 var(--font-body); cursor: pointer;
+  transition: background var(--dur) var(--ease-out), color var(--dur) var(--ease-out);
+}
+.hb-gcard__like .ic { width: 16px; height: 16px; }
+.hb-gcard__like:hover { background: var(--color-sunk); color: var(--color-text); }
+.hb-gcard__like[aria-pressed="true"] { color: var(--color-like); }
+.hb-gcard__like[aria-pressed="true"] .ic { fill: currentColor; animation: pop var(--dur-slow) var(--ease-out); }
+.hb-gcard__save {
+  position: absolute; top: 8px; right: 8px; z-index: 1; width: 36px; height: 36px; display: grid; place-items: center;
+  border: 0; border-radius: var(--radius-full); background: rgba(20, 20, 24, .6); color: #FFFFFF; backdrop-filter: blur(6px); cursor: pointer;
+  transition: background var(--dur) var(--ease-out), color var(--dur) var(--ease-out);
+}
+.hb-gcard__save .ic { width: 18px; height: 18px; }
+.hb-gcard__save:hover { background: rgba(20, 20, 24, .8); }
+.hb-gcard__save[aria-pressed="true"] { background: var(--color-surface); color: var(--color-text); }
+.hb-gcard__save[aria-pressed="true"] .ic { fill: currentColor; }
+/* Touch: both controls get a 44px hit area without growing visually */
+@media (pointer: coarse) { .hb-gcard__like::after, .hb-gcard__save::after { content: ""; position: absolute; inset: -6px; } }
 /* Real art in the app is an <img>; it fills its frame the same way the demo SVGs do */
 :is(.hb-gcard__art, .hb-grow__art, .hb-hero__art, .hb-upload-filled, .hb-suggest .thumb, .hb-avatar, .hb-thumbs > *, .hb-gpage__banner, .hb-gpage__shots > *, .hb-actionbar__thumb) > img { width: 100%; height: 100%; display: block; object-fit: cover; }
 .hb-gcard__art > img { transition: transform var(--dur-slow) var(--ease-out); }
-.hb-gcard:hover .hb-gcard__art > img { transform: scale(1.04); }
+.hb-gcard__link:hover .hb-gcard__art > img { transform: scale(1.04); }
 
 .hb-grow { display: grid; grid-template-columns: 168px minmax(0, 1fr) auto; gap: var(--space-4); align-items: center; padding: var(--space-3) 0; border-bottom: 1px solid var(--color-line); }
 .hb-grow:last-child { border-bottom: 0; }
@@ -220,7 +242,13 @@ fieldset.hb-fieldset legend { padding: 0; margin-bottom: 4px; }
 .hb-hero .hb-hero__title { font: 500 var(--text-display)/var(--lh-display) var(--font-display); margin: 0; }
 .hb-hero__pitch { color: var(--color-text-2); font-size: var(--text-body-lg); line-height: var(--lh-body-lg); }
 .hb-hero__meta { display: flex; gap: var(--space-4); color: var(--color-muted); font-size: var(--text-body-sm); }
-.hb-hero__actions { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-top: var(--space-3); }
+.hb-hero__actions { display: flex; gap: var(--space-2); flex-wrap: wrap; align-items: center; margin-top: var(--space-3); }
+/* Two groups that wrap as wholes: platforms (Play, Android, iOS), then Like and Save. All one height (--h-md). */
+.hb-hero__actions { column-gap: var(--space-4); row-gap: var(--space-2); }
+.hb-hero__group { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+.hb-hero__group > * { height: var(--h-md); }
+.hb-hero__group--play { flex: 1 1 100%; }
+.hb-hero__group--play > .hb-playset { flex: 1; }
 @container (max-width: 720px) {
   .hb-hero { grid-template-columns: 1fr; }
   .hb-hero__art { min-height: 0; aspect-ratio: 16 / 9; }
@@ -229,8 +257,10 @@ fieldset.hb-fieldset legend { padding: 0; margin-bottom: 4px; }
 }
 
 /* Tabs and segmented */
-.hb-tabs { display: flex; gap: var(--space-6); border-bottom: 1px solid var(--color-line); overflow-x: auto; }
-.hb-tab { height: var(--h-md); padding: 0; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; color: var(--color-muted); font: 600 var(--text-label)/1 var(--font-body); cursor: pointer; white-space: nowrap; }
+/* The line is an inset shadow, not a border, so the selected underline sits inside the strip: it scrolls sideways only, never up and down */
+.hb-tabs { display: flex; gap: var(--space-6); box-shadow: inset 0 -1px 0 var(--color-line); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.hb-tabs::-webkit-scrollbar { display: none; }
+.hb-tab { height: var(--h-md); padding: 0; border: 0; border-bottom: 2px solid transparent; flex: none; background: none; color: var(--color-muted); font: 600 var(--text-label)/1 var(--font-body); cursor: pointer; white-space: nowrap; }
 .hb-tab:hover { color: var(--color-text); }
 .hb-tab[aria-selected="true"] { color: var(--color-text); border-bottom-color: var(--color-text); }
 .hb-tab .count { font-weight: 500; color: var(--color-muted); margin-left: 4px; }
@@ -391,7 +421,19 @@ fieldset.hb-fieldset legend { padding: 0; margin-bottom: 4px; }
 .hb-sec__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-4); }
 .hb-app .hb-sec__head h2 { font: 500 1.25rem/1.4 var(--font-display); }
 @container app (min-width: 1024px) { .hb-app .hb-sec__head h2 { font-size: var(--text-h2); line-height: var(--lh-h2); } }
-.hb-sec__head a { color: var(--color-text); font: 600 var(--text-label)/1.4 var(--font-body); white-space: nowrap; }
+/* ดูเพิ่ม: a small ghost link button. Text lines up with the row edge; the hover fill grows outside it. */
+.hb-sec__more {
+  display: inline-flex; align-items: center; gap: 2px; height: 32px; padding: 0 6px 0 12px; margin-right: -6px;
+  border-radius: var(--radius-full); color: var(--color-text); text-decoration: none;
+  font: 600 var(--text-label)/1 var(--font-body); white-space: nowrap;
+  transition: background var(--dur) var(--ease-out), transform var(--dur) var(--ease-out);
+}
+.hb-sec__more .ic { width: 16px; height: 16px; transition: transform var(--dur) var(--ease-out); }
+.hb-sec__more:hover { background: var(--color-sunk); color: var(--color-text); }
+.hb-sec__more:hover .ic { transform: translateX(2px); }
+.hb-sec__more:active { transform: translateY(1px); }
+.hb-sec__more:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 0; border-radius: var(--radius-full); }
+@media (pointer: coarse) { .hb-sec__more { position: relative; } .hb-sec__more::after { content: ""; position: absolute; inset: -6px 0; } }
 .hb-app h2.hb-h { font: 500 1.25rem/1.4 var(--font-display); margin-bottom: var(--space-4); }
 .hb-app h2.hb-h small { font: 500 var(--text-body)/1 var(--font-body); color: var(--color-muted); margin-left: 6px; }
 
@@ -404,8 +446,9 @@ fieldset.hb-fieldset legend { padding: 0; margin-bottom: 4px; }
   .hb-row__track { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6) var(--space-4); margin: 0; padding: 0; overflow: visible; }
   .hb-row__track > :nth-child(n+4) { display: none; }
 }
-@container (min-width: 800px) { .hb-row__track { grid-template-columns: repeat(4, minmax(0, 1fr)); } .hb-row__track > :nth-child(4) { display: grid; } }
-@container (min-width: 1100px) { .hb-row__track { grid-template-columns: repeat(5, minmax(0, 1fr)); } .hb-row__track > :nth-child(5) { display: grid; } }
+@container (min-width: 720px) { .hb-row__track { grid-template-columns: repeat(4, minmax(0, 1fr)); } .hb-row__track > :nth-child(4) { display: grid; } }
+/* Desktop (app >= 1024px, row >= ~900px): always exactly 5 tiles, stretched to fill the row */
+@container (min-width: 900px) { .hb-row__track { grid-template-columns: repeat(5, minmax(0, 1fr)); } .hb-row__track > :nth-child(5) { display: grid; } }
 
 /* Browse */
 .hb-browse { display: grid; gap: var(--space-6); }
@@ -440,9 +483,12 @@ fieldset.hb-fieldset legend { padding: 0; margin-bottom: 4px; }
 .hb-gpage__dev a { color: var(--color-text); font-weight: 600; text-decoration: none; }
 .hb-gpage__dev a:hover { text-decoration: underline; }
 .hb-gpage__pitch { color: var(--color-text-2); font-size: var(--text-body-lg); line-height: var(--lh-body-lg); }
-.hb-gpage__play { display: grid; gap: var(--space-2); }
-.hb-gpage__alt { display: flex; gap: var(--space-2); }
-.hb-gpage__alt .hb-btn { flex: 1; }
+/* Play set: one Play button per platform the game has (Web, Android, iOS). Same priority, so same colour and
+   equal width: 1 fills the row, 2 split it, 3 take a third each. Used by the hero, game page and phone Play bar. */
+.hb-playset { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-2); }
+.hb-playset .hb-btn { padding: 0 var(--space-3); gap: 6px; min-width: 0; }
+.hb-playset--icons { grid-auto-columns: var(--h-md); }
+.hb-playset--icons .hb-btn { padding: 0; }
 .hb-gpage__react { display: flex; gap: var(--space-2); align-items: center; }
 .hb-gpage__react .hb-icon-btn { margin-left: auto; }
 .hb-facts { display: grid; gap: var(--space-3); padding-top: var(--space-4); border-top: 1px solid var(--color-line); margin: 0; }
@@ -495,6 +541,7 @@ fieldset.hb-fieldset legend { padding: 0; margin-bottom: 4px; }
 .hb-provider b { font-weight: 600; }
 .hb-provider small { display: block; color: var(--color-muted); font-size: var(--text-caption); }
 .hb-provider > div { flex: 1; }
+.hb-mark svg { width: 20px; height: 20px; display: block; }
 .hb-mark { width: 36px; height: 36px; border-radius: var(--radius-sm); background: var(--color-sunk); display: grid; place-items: center; font: 600 1rem/1 var(--font-display); color: var(--color-text); flex: none; }
 @container app (min-width: 1024px) {
   .hb-settingspage { display: grid; grid-template-columns: 200px minmax(0, 720px); gap: var(--space-10); align-items: start; }
@@ -510,7 +557,21 @@ fieldset.hb-fieldset legend { padding: 0; margin-bottom: 4px; }
 .hb-app .hb-login h1 { font: 500 var(--text-h1)/var(--lh-h1) var(--font-display); }
 .hb-login > p { color: var(--color-text-2); }
 .hb-login__providers { display: grid; gap: var(--space-3); text-align: left; }
-.hb-login__providers .hb-btn { justify-content: flex-start; gap: var(--space-3); }
-.hb-login__providers .hb-mark { width: 26px; height: 26px; font-size: .875rem; border-radius: 6px; }
+/* Provider buttons follow each brand's own button: colours, logo and wording are theirs, not Hopbu's.
+   Same size for all three; logo left, label centred. */
+.hb-oauth {
+  display: grid; grid-template-columns: 20px minmax(0, 1fr) 20px; align-items: center; gap: var(--space-3);
+  width: 100%; height: var(--h-md); padding: 0 var(--space-3); border: 1px solid transparent; border-radius: 4px;
+  font: 500 14px/20px var(--font-oauth, "Roboto"), var(--font-body); letter-spacing: .25px; text-align: center; cursor: pointer; text-decoration: none;
+  transition: filter var(--dur) var(--ease-out), background var(--dur) var(--ease-out);
+}
+.hb-oauth svg { width: 20px; height: 20px; display: block; }
+.hb-oauth--google { background: #FFFFFF; color: #1F1F1F; border-color: #747775; }
+.hb-oauth--google:hover { background: #F7F8F8; }
+.hb-oauth--facebook { background: #1877F2; color: #FFFFFF; }
+.hb-oauth--discord { background: #5865F2; color: #FFFFFF; }
+.hb-oauth--facebook:hover, .hb-oauth--discord:hover { filter: brightness(1.08); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hb-oauth--google { background: #131314; color: #E3E3E3; border-color: #8E918F; } }
+:root[data-theme="dark"] .hb-oauth--google { background: #131314; color: #E3E3E3; border-color: #8E918F; }
 .hb-login small { color: var(--color-muted); font-size: var(--text-caption); line-height: 1.6; }
 

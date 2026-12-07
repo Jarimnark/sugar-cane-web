@@ -7,11 +7,13 @@ interface HeroProps {
   game: Pick<Game, "name" | "pitch" | "banner" | "dev">;
   label: string;
   meta?: ReactNode;
-  /** Play, Like and Save: client components owned by the page. */
-  actions: ReactNode;
+  /** The Play set, or a See more link when the game has no links. */
+  play: ReactNode;
+  /** Like and Save. */
+  reactions: ReactNode;
 }
 
-export function Hero({ game, label, meta, actions }: HeroProps) {
+export function Hero({ game, label, meta, play, reactions }: HeroProps) {
   return (
     <article className="hb-hero">
       <div className="hb-hero__art">
@@ -25,7 +27,10 @@ export function Hero({ game, label, meta, actions }: HeroProps) {
           {game.dev && <span>{game.dev}</span>}
           {meta}
         </div>
-        <div className="hb-hero__actions">{actions}</div>
+        <div className="hb-hero__actions">
+          <div className="hb-hero__group hb-hero__group--play">{play}</div>
+          <div className="hb-hero__group">{reactions}</div>
+        </div>
       </div>
     </article>
   );

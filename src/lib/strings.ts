@@ -98,8 +98,8 @@ export const t = {
   login: {
     title: "Login",
     body: "Login เพื่อกด Like, Save เกมไว้ใน My list และ Post ความคิดเห็น",
-    noPassword: "ไม่ต้องตั้งรหัสผ่าน",
-    with: (provider: string) => `Login with ${provider}`,
+    firstTime: "Login ครั้งแรก เราจะสร้างบัญชีให้เลย ไม่ต้องตั้งรหัสผ่าน",
+    with: (provider: string) => `Continue with ${provider}`,
   },
 
   comment: {

@@ -170,9 +170,11 @@ export const serverApi = {
 export const browserApi = {
   getSession: (signal?: AbortSignal) => browserRequest<User>("/auth/me", { signal }),
   logout: () => browserRequest<void>("/auth/logout", { method: "POST" }),
-  startOAuth: (provider: OAuthProvider) => {
+  /** `next` is a same-site path to return to; the API re-checks it. */
+  startOAuth: (provider: OAuthProvider, next?: string) => {
     const base = browserBaseUrl().replace(/\/$/, "");
-    window.location.href = `${base}${API_PREFIX}/auth/${provider}/start`;
+    const qs = next ? `?next=${encodeURIComponent(next)}` : "";
+    window.location.href = `${base}${API_PREFIX}/auth/${provider}/start${qs}`;
   },
 
   getHome: () => browserRequest<HomeResponse>("/home"),

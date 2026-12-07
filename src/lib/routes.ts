@@ -36,3 +36,15 @@ export function browseHref(params: BrowseParams = {}): string {
   const qs = sp.toString();
   return qs ? `/browse?${qs}` : "/browse";
 }
+
+export type Platform = "web" | "android" | "ios";
+
+/** Every platform the game can be played on, in the Play set's order: Web, Android, iOS. */
+export function playLinks(game: Pick<Game, "link_web" | "link_android" | "link_ios">): { platform: Platform; href: string }[] {
+  const all: [Platform, string | undefined][] = [
+    ["web", game.link_web],
+    ["android", game.link_android],
+    ["ios", game.link_ios],
+  ];
+  return all.filter((e): e is [Platform, string] => Boolean(e[1])).map(([platform, href]) => ({ platform, href }));
+}

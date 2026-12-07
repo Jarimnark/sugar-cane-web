@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { t } from "@/lib/strings";
+import { Icon } from "./icon";
 
 interface SectionProps {
   title: ReactNode;
@@ -16,7 +17,12 @@ export function Section({ title, moreHref, children, id }: SectionProps) {
     <section className="hb-sec" id={id} aria-labelledby={headingId}>
       <div className="hb-sec__head">
         <h2 id={headingId}>{title}</h2>
-        {moreHref && <Link href={moreHref}>{t.action.seeMore}</Link>}
+        {moreHref && (
+          <Link href={moreHref} className="hb-sec__more">
+            {t.action.seeMore}
+            <Icon name="forward" />
+          </Link>
+        )}
       </div>
       {children}
     </section>

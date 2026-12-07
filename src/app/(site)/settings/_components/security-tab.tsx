@@ -5,11 +5,9 @@ import { useRouter } from "next/navigation";
 import { browserApi, ApiError } from "@/lib/api";
 import type { ConnectionStatus, OAuthProvider, SessionsSummary, User } from "@/types/api";
 import Button from "@/components/legacy/button";
+import { PROVIDER_NAME } from "@/components/brand/provider-logo";
 
-const PROVIDER_LABELS: Record<OAuthProvider, string> = {
-  google: "Google",
-  facebook: "Facebook",
-};
+const PROVIDER_LABELS: Record<OAuthProvider, string> = PROVIDER_NAME;
 
 interface SecurityTabProps {
   user: User;

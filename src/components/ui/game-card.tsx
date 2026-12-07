@@ -1,32 +1,52 @@
+"use client";
+
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { useReactions } from "@/components/game/reactions";
 import { compact } from "@/lib/format";
 import { gameHref } from "@/lib/routes";
+import { t } from "@/lib/strings";
 import type { Game } from "@/types/api";
 import { Art } from "./art";
 import { Icon } from "./icon";
 
-type CardGame = Pick<Game, "id" | "slug" | "name" | "dev" | "banner" | "like_count">;
+type CardGame = Pick<Game, "id" | "slug" | "name" | "dev" | "banner" | "like_count" | "liked" | "saved">;
 
-/** The whole tile is one link; no Play button on cards (D30). */
+/** Art and title open the game; Like and Save work in place (D35). Still no Play on tiles. */
 export function GameCard({ game, badge }: { game: CardGame; badge?: ReactNode }) {
+  const r = useReactions({ gameId: game.id, likeCount: game.like_count, liked: game.liked, saved: game.saved });
   return (
-    <Link href={gameHref(game)} className="hb-gcard">
-      <div className="hb-gcard__art">
-        <Art src={game.banner} name={game.name} />
-        {badge}
-      </div>
-      <div>
-        <div className="hb-gcard__title">{game.name}</div>
-        <div className="hb-gcard__meta">
-          <span>{game.dev}</span>
-          <span className="hb-gcard__likes" aria-label={`Like ${game.like_count}`}>
-            <Icon name="heart" />
-            {compact(game.like_count)}
-          </span>
+    <article className="hb-gcard">
+      <Link href={gameHref(game)} className="hb-gcard__link">
+        <div className="hb-gcard__art">
+          <Art src={game.banner} name={game.name} />
+          {badge}
         </div>
+        <div className="hb-gcard__title">{game.name}</div>
+      </Link>
+      <button
+        type="button"
+        className="hb-gcard__save"
+        aria-pressed={r.isSaved}
+        aria-label={`${t.action.save} ${game.name}`}
+        onClick={r.toggleSave}
+      >
+        <Icon name="bookmark" />
+      </button>
+      <div className="hb-gcard__meta">
+        <span>{game.dev}</span>
+        <button
+          type="button"
+          className="hb-gcard__like"
+          aria-pressed={r.isLiked}
+          aria-label={`${t.action.like} ${game.name} (${r.count})`}
+          onClick={r.toggleLike}
+        >
+          <Icon name="heart" />
+          <span>{compact(r.count)}</span>
+        </button>
       </div>
-    </Link>
+    </article>
   );
 }
 
@@ -41,7 +61,7 @@ export function GameGrid({ games }: { games: CardGame[] }) {
   );
 }
 
-/** Swipe row on phones; a one-line grid from 560px wide. */
+/** Swipe row on phones; 3 / 4 / 5 tiles filling the row on wider screens. */
 export function ScrollRow({ games }: { games: CardGame[] }) {
   return (
     <div className="hb-row">

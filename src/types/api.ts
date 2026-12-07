@@ -44,7 +44,10 @@ export interface Game {
   visit_count: number;
   badge?: string;
   created_at: string;
+  /** Only sent to a logged-in viewer. */
   liked?: boolean;
+  saved?: boolean;
+  /** @deprecated legacy pages only; use `saved`. */
   in_my_list?: boolean;
 }
 
@@ -102,7 +105,8 @@ export interface SuggestItem {
 
 export type SuggestResponse = SuggestItem[];
 
-export type GameEventType = "click" | "play" | "impression";
+/** The API logs these in game_events; repeats by one viewer within 30 min count once. */
+export type GameEventType = "view" | "play";
 
 export type MyGame = Game;
 
@@ -137,7 +141,7 @@ export interface CreateProfilePayload {
   bio?: string;
 }
 
-export type OAuthProvider = "google" | "facebook";
+export type OAuthProvider = "google" | "facebook" | "discord";
 
 export interface ConnectionStatus {
   provider: OAuthProvider;
