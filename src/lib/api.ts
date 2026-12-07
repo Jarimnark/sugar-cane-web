@@ -153,8 +153,8 @@ export const serverApi = {
     serverRequest<SuggestResponse>("/game/suggest", { query: { q }, signal }),
   getGame: (id: string) => serverRequest<Game>(`/game/${id}`),
   getRelatedGames: (id: string) => serverRequest<Game[]>(`/game/${id}/related`),
-  getMyList: (sort?: string) =>
-    serverRequest<Game[]>("/me/list", { query: { sort } }),
+  getMyList: (page = 1, limit = 20) =>
+    serverRequest<GameListResponse>("/me/list", { query: { page: String(page), limit: String(limit) } }),
   getMyGames: () => serverRequest<MyGame[]>("/me/game"),
   getMyGame: (id: string) => serverRequest<MyGame>(`/me/game/${id}`),
   getConnections: () => serverRequest<ConnectionStatus[]>("/me/connections"),
@@ -194,8 +194,8 @@ export const browserApi = {
   likeGame: (id: string) => browserRequest<void>(`/game/${id}/like`, { method: "PUT" }),
   unlikeGame: (id: string) => browserRequest<void>(`/game/${id}/like`, { method: "DELETE" }),
 
-  getMyList: (sort?: string) =>
-    browserRequest<Game[]>("/me/list", { query: { sort } }),
+  getMyList: (page = 1, limit = 20) =>
+    browserRequest<GameListResponse>("/me/list", { query: { page: String(page), limit: String(limit) } }),
   addToMyList: (id: string) => browserRequest<void>(`/me/list/${id}`, { method: "PUT" }),
   removeFromMyList: (id: string) =>
     browserRequest<void>(`/me/list/${id}`, { method: "DELETE" }),

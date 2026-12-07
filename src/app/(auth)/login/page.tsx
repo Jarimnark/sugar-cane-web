@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Alert } from "@/components/ui/states";
+import { safeNext } from "@/lib/routes";
 import { errorForCode, t } from "@/lib/strings";
 import { OAuthButtons } from "./oauth-buttons";
 
@@ -12,15 +13,14 @@ interface LoginPageProps {
 export default async function LoginPage({ searchParams }: LoginPageProps) {
   const { next, error } = await searchParams;
   const message = errorForCode(error);
-  // Only same-site paths; the API checks again before redirecting.
-  const safeNext = next?.startsWith("/") && !next.startsWith("//") ? next : undefined;
+  const back = safeNext(next);
 
   return (
     <div className="hb-login">
       <h1>{t.login.title}</h1>
       <p>{t.login.body}</p>
       {message && <Alert variant="error">{message}</Alert>}
-      <OAuthButtons next={safeNext} />
+      <OAuthButtons next={back === "/" ? undefined : back} />
       <small>{t.login.firstTime}</small>
     </div>
   );

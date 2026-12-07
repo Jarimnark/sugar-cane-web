@@ -95,6 +95,17 @@ export const t = {
     comments: "ยังไม่มีความคิดเห็น เป็นคนแรกเลย",
   },
 
+  firstTime: {
+    title: "ยินดีต้อนรับสู่ Hopbu",
+    body: "ชื่อนี้จะโชว์บนเกมและความคิดเห็นของคุณ เปลี่ยนทีหลังได้ใน Settings",
+    nameLabel: "ชื่อที่แสดง",
+    nameTooShort: "ชื่อต้องยาวอย่างน้อย 2 ตัวอักษร",
+  },
+
+  myList: {
+    sub: "เกมที่คุณ Save ไว้",
+  },
+
   browse: {
     title: "Browse",
     count: (n: number) => `${n.toLocaleString("th-TH")} เกม`,

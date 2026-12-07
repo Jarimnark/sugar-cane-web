@@ -1,6 +1,12 @@
 import type { Game } from "@/types/api";
 
 /** Game pages use the slug (D34); the API also accepts the id, so old links keep working. */
+/** A same-site path to return to after Login, or "/" (the API checks again before redirecting). */
+export function safeNext(next: string | string[] | undefined | null): string {
+  const v = Array.isArray(next) ? next[0] : next;
+  return v && v.startsWith("/") && !v.startsWith("//") && !v.startsWith("/\\") ? v : "/";
+}
+
 export function gameHref(game: Pick<Game, "id" | "slug">): string {
   return `/games/${encodeURIComponent(game.slug || game.id)}`;
 }
