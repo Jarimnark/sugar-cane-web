@@ -1,44 +1,33 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { cache } from "react";
 import { ApiError, serverApi } from "@/lib/api";
-import GameForm from "../../../_components/game-form";
+import { descriptionText } from "@/lib/description";
+import { t } from "@/lib/strings";
+import { GameForm } from "../../../_components/game-form";
 
 interface Props {
   params: Promise<{ id: string }>;
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { id } = await params;
-  return { title: `Edit · ${id}` };
-}
-
-export default async function EditMyGamePage({ params }: Props) {
-  const { id } = await params;
-
-  let game;
+const loadGame = cache(async (id: string) => {
   try {
-    game = await serverApi.getMyGame(id);
+    return await serverApi.getMyGame(id);
   } catch (err) {
-    if (err instanceof ApiError && err.status === 404) notFound();
+    if (err instanceof ApiError && err.status === 401) redirect(`/login?next=${encodeURIComponent(`/games/mine/${id}/edit`)}`);
+    // Someone else's game looks the same as a missing one.
+    if (err instanceof ApiError && [400, 403, 404].includes(err.status)) notFound();
     throw err;
   }
+});
 
-  return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-10">
-      <Link
-        href="/games/mine"
-        className="text-sm text-muted hover:text-text transition-colors inline-block mb-4"
-      >
-        &larr; Back to my games
-      </Link>
-      <h1 className="font-display font-extrabold text-3xl tracking-tight text-text mb-2">
-        Edit game
-      </h1>
-      <p className="text-muted mb-8">
-        Update your game details. Changes save as a draft unless you publish.
-      </p>
-      <GameForm initial={game} />
-    </div>
-  );
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const game = await loadGame((await params).id);
+  return { title: `${t.action.edit} ${game.name}` };
+}
+
+export default async function EditGamePage({ params }: Props) {
+  const { id } = await params;
+  const [game, options] = await Promise.all([loadGame(id), serverApi.getMasterOptions()]);
+  return <GameForm options={options} game={game} description={descriptionText(game.description)} devName={game.dev ?? ""} />;
 }

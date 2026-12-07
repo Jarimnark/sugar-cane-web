@@ -1,13 +1,27 @@
 import type { ReactNode } from "react";
 import { Icon, type IconName } from "./icon";
 
-export function EmptyState({ icon, title, body, action }: { icon: IconName; title: ReactNode; body?: ReactNode; action?: ReactNode }) {
+export function EmptyState({
+  icon,
+  title,
+  body,
+  action,
+  page,
+}: {
+  icon: IconName;
+  title: ReactNode;
+  body?: ReactNode;
+  action?: ReactNode;
+  /** The empty state is the whole page (404, error), so its title is the page's h1. */
+  page?: boolean;
+}) {
+  const Title = page ? "h1" : "h3";
   return (
     <div className="hb-empty">
       <span className="hb-empty__icon">
         <Icon name={icon} />
       </span>
-      <h3>{title}</h3>
+      <Title>{title}</Title>
       {body && <p>{body}</p>}
       {action}
     </div>

@@ -44,3 +44,27 @@ export function videoThumb(url: string): string | null {
     return null;
   }
 }
+
+/** Stored description as plain text for the form's textarea (paragraphs kept as blank lines). */
+export function descriptionText(raw: string | undefined | null): string {
+  const s = (raw ?? "").trim();
+  if (!s) return "";
+  if (s.startsWith("[") || s.startsWith("{")) {
+    const legacy = legacyBlocksText(s);
+    if (legacy !== null) return legacy;
+  }
+  if (!/<[a-z][\s\S]*>/i.test(s)) return s;
+  return s
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/(p|h[1-6]|li|blockquote|div)>/gi, "\n\n")
+    .replace(/<li[^>]*>/gi, "• ")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, "&")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}

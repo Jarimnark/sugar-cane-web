@@ -16,7 +16,7 @@ import { browseHref, editGameHref, isHttpUrl, playLinks, userHref } from "@/lib/
 import { t } from "@/lib/strings";
 import type { CommentListResponse, Game, User } from "@/types/api";
 import { Comments } from "./comments";
-import { descriptionHtml, videoThumb } from "./description";
+import { descriptionHtml, videoThumb } from "@/lib/description";
 import { PLAY_ANCHOR_ID, PlayBar } from "./play-bar";
 import { ShareButton } from "./share-button";
 import { ViewTracker } from "./view-tracker";

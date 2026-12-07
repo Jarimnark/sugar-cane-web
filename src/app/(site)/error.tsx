@@ -7,6 +7,7 @@ import { errorMessage, t } from "@/lib/strings";
 export default function SiteError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
     <EmptyState
+      page
       icon="alert"
       title={t.error.pageTitle}
       body={errorMessage(error)}

@@ -73,3 +73,27 @@ export function ScrollRow({ games }: { games: CardGame[] }) {
     </div>
   );
 }
+
+/** The same tile drawn without links or buttons, for the form's live preview. */
+export function GameCardPreview({ game }: { game: Pick<Game, "name" | "dev" | "banner" | "like_count"> }) {
+  return (
+    <div className="hb-gcard" aria-hidden="true">
+      <div className="hb-gcard__link">
+        <div className="hb-gcard__art">
+          <Art src={game.banner} name={game.name} />
+        </div>
+        <div className="hb-gcard__title">{game.name}</div>
+      </div>
+      <span className="hb-gcard__save">
+        <Icon name="bookmark" />
+      </span>
+      <div className="hb-gcard__meta">
+        <span>{game.dev}</span>
+        <span className="hb-gcard__like">
+          <Icon name="heart" />
+          <span>{compact(game.like_count)}</span>
+        </span>
+      </div>
+    </div>
+  );
+}

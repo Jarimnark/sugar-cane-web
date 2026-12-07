@@ -5,6 +5,7 @@ import { t } from "@/lib/strings";
 export function NotFoundBody() {
   return (
     <EmptyState
+      page
       icon="search"
       title={t.error.notFoundTitle}
       body={t.error.notFoundBody}

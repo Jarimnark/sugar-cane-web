@@ -1,20 +1,18 @@
 import type { Metadata } from "next";
-import GameForm from "../_components/game-form";
+import { redirect } from "next/navigation";
+import { ApiError, serverApi } from "@/lib/api";
+import { t } from "@/lib/strings";
+import { GameForm } from "../_components/game-form";
 
-export const metadata: Metadata = {
-  title: "Add Game",
-};
+export const metadata: Metadata = { title: t.gameForm.addTitle };
 
-export default function NewGamePage() {
-  return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-10">
-      <h1 className="font-display font-extrabold text-3xl tracking-tight text-text mb-2">
-        Add a game
-      </h1>
-      <p className="text-muted mb-8">
-        Fill in the details, save a draft, or publish when you&apos;re ready.
-      </p>
-      <GameForm />
-    </div>
-  );
+export default async function NewGamePage() {
+  const [user, options] = await Promise.all([
+    serverApi.getSession().catch((err) => {
+      if (err instanceof ApiError && err.status === 401) redirect("/login?next=/games/new");
+      throw err;
+    }),
+    serverApi.getMasterOptions(),
+  ]);
+  return <GameForm options={options} devName={user.display_name} />;
 }

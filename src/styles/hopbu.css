@@ -132,12 +132,22 @@ fieldset.hb-fieldset legend { padding: 0; margin-bottom: 4px; }
 .hb-drop b { font-weight: 600; color: var(--color-text); }
 .hb-drop small { font-size: var(--text-caption); color: var(--color-muted); }
 .hb-upload-filled { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius-md); overflow: hidden; }
-.hb-upload-filled svg { width: 100%; height: 100%; display: block; }
+.hb-upload-filled > svg { width: 100%; height: 100%; display: block; }
+.hb-upload-filled .bar .hb-icon-btn { width: 36px; height: 36px; }
 .hb-upload-filled .bar { position: absolute; right: 8px; bottom: 8px; display: flex; gap: 6px; }
 .hb-thumbs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2); }
 .hb-thumbs > * { aspect-ratio: 16 / 9; border-radius: var(--radius-sm); overflow: hidden; }
-.hb-thumbs svg { width: 100%; height: 100%; display: block; }
+.hb-thumbs > * > svg { width: 100%; height: 100%; display: block; }
 .hb-thumbs .add svg { width: 24px; height: 24px; }
+.hb-thumbs > div { position: relative; }
+/* Remove a screenshot: a small round button on the thumb's corner */
+.hb-thumbs .rm { position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; border-radius: 50%; border: 0; display: grid; place-items: center; background: var(--color-surface); color: var(--color-text); box-shadow: var(--shadow-1); cursor: pointer; }
+.hb-thumbs .rm .ic { width: 14px; height: 14px; }
+.hb-thumbs .rm:hover { background: var(--color-sunk); }
+/* Uploading: the target stays in place, dimmed, until the image arrives */
+:is(.hb-drop, .hb-thumbs .add)[aria-busy="true"] { opacity: .6; cursor: progress; }
+.hb-field.is-error .hb-drop { border-color: var(--color-danger); }
+.hb-field.is-error .hb-chip:not([aria-pressed="true"]) { border-color: var(--color-danger); }
 .hb-thumbs .add { border: 1.5px dashed var(--color-line-strong); display: grid; place-items: center; color: var(--color-text-2); background: var(--color-bg); cursor: pointer; }
 
 /* Chips and tags */
@@ -306,7 +316,8 @@ fieldset.hb-fieldset legend { padding: 0; margin-bottom: 4px; }
 .hb-empty { display: grid; justify-items: center; gap: var(--space-3); text-align: center; padding: var(--space-12) var(--space-6); background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-lg); }
 .hb-empty__icon { width: 56px; height: 56px; border-radius: var(--radius-full); background: var(--color-sunk); display: grid; place-items: center; }
 .hb-empty__icon .ic { width: 26px; height: 26px; }
-.hb-empty h3, .block .hb-empty h3 { font: 500 var(--text-h3)/var(--lh-h3) var(--font-display); margin: 0; }
+/* h1 when the empty state is the whole page (404, error), h3 inside a section */
+.hb-empty :is(h1, h3), .block .hb-empty h3 { font: 500 var(--text-h3)/var(--lh-h3) var(--font-display); margin: 0; }
 .hb-empty p { color: var(--color-text-2); max-width: 40ch; }
 .hb-empty .hb-btn { margin-top: var(--space-2); }
 .hb-skel { background: var(--color-sunk); border-radius: var(--radius-sm); }
@@ -554,6 +565,11 @@ fieldset.hb-fieldset legend { padding: 0; margin-bottom: 4px; }
 .hb-progress { height: 6px; border-radius: 3px; background: var(--color-sunk); overflow: hidden; }
 .hb-progress span { display: block; height: 100%; background: var(--color-success); border-radius: 3px; }
 .hb-formpage__btns { display: none; gap: var(--space-2); }
+/* Edit only: Unpublish and Delete game under the checklist */
+.hb-formpage__more { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+/* Live tile preview under the checklist, with its caption */
+.hb-formpage__cap { font-size: var(--text-caption); color: var(--color-muted); margin-bottom: var(--space-2); }
+.hb-formpage__preview { max-width: 280px; }
 @container app (min-width: 1024px) {
   .hb-formpage { grid-template-columns: minmax(0, 1fr) 320px; gap: var(--space-10); align-items: start; }
   .hb-formpage__aside { position: sticky; top: 88px; }

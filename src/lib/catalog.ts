@@ -43,42 +43,22 @@ export const MIN_PLATFORMS = 1;
 export const MAX_PLAY_STYLES = 3;
 export const MIN_PLAY_STYLES = 1;
 
-export const MAX_SCREENSHOTS = 6;
-export const MAX_SCREENSHOT_BYTES = 2 * 1024 * 1024;
-export const MAX_BANNER_BYTES = 2 * 1024 * 1024;
+export const MAX_SCREENSHOTS = 8;
+/** Same limit as the API upload (5 MB) for banner and screenshots. */
+export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
 export const MAX_VIDEO_LINKS = 3;
 export const MAX_TAGS = 5;
-export const MAX_PITCH_CHARS = 160;
-export const MAX_DESCRIPTION_CHARS = 2000;
-export const MIN_DESCRIPTION_CHARS = 20;
-export const MAX_NAME_CHARS = 60;
+export const MAX_PITCH_CHARS = 80;
+export const MAX_DESCRIPTION_CHARS = 5000;
+export const MIN_NAME_CHARS = 2;
+export const MAX_NAME_CHARS = 100;
 
 export const BANNER_ASPECT_RATIO = 16 / 9;
 export const BANNER_ASPECT_TOLERANCE = 0.02;
 
 export const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 
-export const EMOJI_SET: Array<[string, string]> = [
-  ["😀", "grinning face"],
-  ["😂", "laughing"],
-  ["😍", "heart eyes"],
-  ["🤩", "star struck"],
-  ["😎", "cool"],
-  ["🔥", "fire"],
-  ["⚔️", "swords"],
-  ["🛡️", "shield"],
-  ["🏹", "bow"],
-  ["🐉", "dragon"],
-  ["👑", "crown"],
-  ["💎", "gem"],
-  ["🎮", "game controller"],
-  ["🏆", "trophy"],
-  ["🌊", "wave"],
-  ["🚀", "rocket"],
-  ["✨", "sparkles"],
-  ["🎉", "party"],
-];
 
 export const FILE_DOWNLOAD_EXT_RE =
   /\.(apk|aab|xapk|ipa|exe|msi|dmg|pkg|zip|rar|7z|tar|gz|jar|bat|cmd|sh|bin|iso|deb|rpm|appimage)([?#]|$)/i;
