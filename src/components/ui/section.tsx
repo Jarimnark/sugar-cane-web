@@ -29,9 +29,10 @@ export function Section({ title, moreHref, children, id }: SectionProps) {
   );
 }
 
-export function PageHead({ title, sub, actions }: { title: ReactNode; sub?: ReactNode; actions?: ReactNode }) {
+export function PageHead({ title, sub, actions, lead }: { title: ReactNode; sub?: ReactNode; actions?: ReactNode; lead?: ReactNode }) {
   return (
-    <div className="hb-pagehead">
+    <div className={`hb-pagehead${lead ? " hb-pagehead--profile" : ""}`}>
+      {lead}
       <div>
         <h1>{title}</h1>
         {sub && <p>{sub}</p>}

@@ -13,6 +13,7 @@ import type {
   GameListFilter,
   HomeResponse,
   MasterOption,
+  DeveloperProfile,
   MyGame,
   OAuthProvider,
   SessionsSummary,
@@ -146,6 +147,7 @@ export const serverApi = {
   getSession: () => serverRequest<User>("/auth/me"),
   getHome: () => serverRequest<HomeResponse>("/home"),
   getMasterOptions: () => serverRequest<MasterOption>("/master-option"),
+  getDeveloper: (id: string) => serverRequest<DeveloperProfile>(`/user/${encodeURIComponent(id)}`),
   getCategoryDetail: () => serverRequest<CategoryDetailResponse>("/category-detail"),
   listGames: (filter: GameListFilter) =>
     serverRequest<GameListResponse>("/game/list", { method: "POST", body: filter }),

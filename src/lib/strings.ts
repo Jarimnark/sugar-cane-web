@@ -107,6 +107,11 @@ export const t = {
     emptyTab: "ไม่มีเกมในแท็บนี้",
   },
 
+  profile: {
+    games: "เกมที่ Publish",
+    noGames: "ยังไม่มีเกมที่ Publish",
+  },
+
   firstTime: {
     title: "ยินดีต้อนรับสู่ Hopbu",
     body: "ชื่อนี้จะโชว์บนเกมและความคิดเห็นของคุณ เปลี่ยนทีหลังได้ใน Settings",

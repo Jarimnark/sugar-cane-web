@@ -70,6 +70,15 @@ export interface CategoryItem {
   game_count: number;
 }
 
+/** GET /user/:id: a developer's public page. */
+export interface DeveloperProfile {
+  id: string;
+  display_name: string;
+  bio?: string;
+  photo_url?: string;
+  games: Game[];
+}
+
 export interface MasterOption {
   genres: OptionItem[];
   platforms: OptionItem[];
