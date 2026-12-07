@@ -24,6 +24,26 @@ export interface BrowseParams {
   q?: string;
 }
 
+type SearchParams = Record<string, string | string[] | undefined>;
+
+const list = (v: string | string[] | undefined) => (Array.isArray(v) ? v : v ? [v] : []).filter(Boolean);
+const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)?.trim() || undefined;
+const SORTS: BrowseSort[] = ["popular", "most_liked", "newest"];
+
+/** Reads a Browse URL back into params; the inverse of browseHref. Unknown sorts fall back to Popular. */
+export function parseBrowseParams(sp: SearchParams): BrowseParams & { sort: BrowseSort } {
+  const sort = one(sp.sort) as BrowseSort | undefined;
+  return {
+    q: one(sp.q),
+    genre: list(sp.genre),
+    platform: list(sp.platform),
+    style: list(sp.style),
+    players: list(sp.players),
+    tag: one(sp.tag),
+    sort: sort && SORTS.includes(sort) ? sort : "popular",
+  };
+}
+
 /** Browse URLs use option slugs so links from the game page and Home rows are readable. */
 export function browseHref(params: BrowseParams = {}): string {
   const sp = new URLSearchParams();

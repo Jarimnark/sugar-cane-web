@@ -71,20 +71,33 @@ export interface MasterOption {
   player_counts: OptionItem[];
 }
 
+/** Browse filter options with published-game counts. */
 export interface CategoryDetailResponse {
   genres: CategoryItem[];
   platforms: CategoryItem[];
+  play_styles: CategoryItem[];
+  players: CategoryItem[];
 }
 
 export type GameSort = "popular" | "most_liked" | "newest";
 
+/** Browse query. Filters take option slugs: any value within a filter, all filters together. */
 export interface GameListFilter {
   sort?: GameSort;
-  genre_id?: string;
-  platform_id?: string;
+  genres?: string[];
+  platforms?: string[];
+  play_styles?: string[];
+  players?: string[];
+  tag?: string;
   q?: string;
   page?: number;
   limit?: number;
+}
+
+export interface GameListResponse {
+  /** Every match, not just this page. */
+  total: number;
+  items: Game[];
 }
 
 export interface HomeResponse {

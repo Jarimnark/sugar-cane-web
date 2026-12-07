@@ -95,6 +95,20 @@ export const t = {
     comments: "ยังไม่มีความคิดเห็น เป็นคนแรกเลย",
   },
 
+  browse: {
+    title: "Browse",
+    count: (n: number) => `${n.toLocaleString("th-TH")} เกม`,
+    shown: (shown: number, total: number) => `แสดง ${shown} จาก ${total}`,
+    sort: "Sort",
+    search: (q: string) => `ค้นหา: ${q}`,
+    tag: (tag: string) => `Tag: ${tag}`,
+    remove: (name: string) => `เอา ${name} ออก`,
+    showResults: (n: number) => `ดู ${n.toLocaleString("th-TH")} เกม`,
+    group: { genre: "Genre", platform: "Platform", style: "Play style", players: "Players" },
+    emptyBody: "ลองเอาบาง Filter ออก หรือ Clear filters",
+    emptySearchBody: "ลองพิมพ์ชื่อสั้นลง หรือ Clear filters",
+  },
+
   login: {
     title: "Login",
     body: "Login เพื่อกด Like, Save เกมไว้ใน My list และ Post ความคิดเห็น",

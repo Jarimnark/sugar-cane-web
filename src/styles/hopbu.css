@@ -453,11 +453,15 @@ fieldset.hb-fieldset legend { padding: 0; margin-bottom: 4px; }
 /* Browse */
 .hb-browse { display: grid; gap: var(--space-6); }
 .hb-browse__results { container-type: inline-size; min-width: 0; }
+/* While new results load after a filter change, the old ones fade a little instead of jumping away */
+.hb-browse__results[aria-busy="true"] :is(.hb-ggrid, .hb-more) { opacity: .55; transition: opacity var(--dur) var(--ease-out); }
 .hb-browse__bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-5); flex-wrap: wrap; }
 .hb-browse__bar .hb-chips { flex: 1; min-width: 0; }
 .hb-browse__bar .hb-segmented, .hb-browse__bar .hb-chips, .hb-filters { display: none; }
 .hb-browse__sort { width: auto; min-width: 150px; }
-.hb-browse__sort .hb-select { height: var(--h-sm); }
+/* Same height as the Filter button beside it (sm); the base input min-height would make it 44px */
+.hb-browse__sort .hb-select { height: var(--h-sm); min-height: 0; padding-block: 0; font-size: var(--text-body-sm); font-weight: 500; }
+.hb-browse__sort .ic { top: 50%; transform: translateY(-50%); width: 18px; height: 18px; }
 .hb-count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: var(--radius-full); background: var(--color-text); color: var(--color-surface); font: 600 12px/1 var(--font-body); }
 .hb-filters fieldset { border: 0; margin: 0 0 var(--space-6); padding: 0; min-width: 0; }
 .hb-filters legend { font: 600 var(--text-label)/1.4 var(--font-body); margin-bottom: var(--space-1); padding: 0; }
@@ -469,6 +473,15 @@ fieldset.hb-fieldset legend { padding: 0; margin-bottom: 4px; }
   .hb-browse__bar .hb-segmented, .hb-browse__bar .hb-chips { display: flex; }
   .hb-browse__bar .hb-browse__filterbtn, .hb-browse__sort { display: none; }
 }
+/* Filter sheet (phones): the Filter button opens it. Title bar, scrolling filters, footer that shows the result count. */
+.hb-sheet { padding: 0; max-height: 85dvh; }
+.hb-sheet[open] { display: flex; flex-direction: column; }
+.hb-sheet__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-3) var(--space-3) var(--space-5); border-bottom: 1px solid var(--color-line); }
+.hb-sheet__head h3 { margin: 0; }
+.hb-sheet__body { overflow-y: auto; overscroll-behavior: contain; padding: var(--space-5); }
+.hb-sheet__body .hb-filters { display: block; position: static; }
+.hb-sheet .actions { flex-direction: row; margin: 0; padding: var(--space-3) var(--space-5) var(--space-4); border-top: 1px solid var(--color-line); }
+.hb-sheet .actions .hb-btn { width: auto; flex: 1; }
 
 /* Game page */
 .hb-gpage { display: grid; gap: var(--space-6); grid-template-areas: "media" "side" "body" "related"; }

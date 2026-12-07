@@ -75,7 +75,12 @@ export function Checkbox({ label, aside, ...rest }: CheckboxProps) {
     <label className="hb-check">
       <input type="checkbox" {...rest} />
       <span>{label}</span>
-      {aside !== undefined && <small>{aside}</small>}
+      {aside !== undefined && (
+        <>
+          {/* The space keeps the accessible name "Action 2", not "Action2". */}{" "}
+          <small>{aside}</small>
+        </>
+      )}
     </label>
   );
 }

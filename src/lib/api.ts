@@ -1,5 +1,6 @@
 import type {
   CategoryDetailResponse,
+  GameListResponse,
   CommentListResponse,
   CommentSort,
   ConnectionStatus,
@@ -147,7 +148,7 @@ export const serverApi = {
   getMasterOptions: () => serverRequest<MasterOption>("/master-option"),
   getCategoryDetail: () => serverRequest<CategoryDetailResponse>("/category-detail"),
   listGames: (filter: GameListFilter) =>
-    serverRequest<Game[]>("/game/list", { method: "POST", body: filter }),
+    serverRequest<GameListResponse>("/game/list", { method: "POST", body: filter }),
   suggestGames: (q: string, signal?: AbortSignal) =>
     serverRequest<SuggestResponse>("/game/suggest", { query: { q }, signal }),
   getGame: (id: string) => serverRequest<Game>(`/game/${id}`),
@@ -181,7 +182,7 @@ export const browserApi = {
   getMasterOptions: () => browserRequest<MasterOption>("/master-option"),
   getCategoryDetail: () => browserRequest<CategoryDetailResponse>("/category-detail"),
   listGames: (filter: GameListFilter) =>
-    browserRequest<Game[]>("/game/list", { method: "POST", body: filter }),
+    browserRequest<GameListResponse>("/game/list", { method: "POST", body: filter }),
   suggestGames: (q: string, signal?: AbortSignal) =>
     browserRequest<SuggestResponse>("/game/suggest", { query: { q }, signal }),
   getGame: (id: string) => browserRequest<Game>(`/game/${id}`),
