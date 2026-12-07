@@ -86,3 +86,8 @@ export function playLinks(game: Pick<Game, "link_web" | "link_android" | "link_i
   ];
   return all.filter((e): e is [Platform, string] => isHttpUrl(e[1])).map(([platform, href]) => ({ platform, href }));
 }
+
+/** Nav highlight: Home only on "/", other items also on their sub-pages. */
+export function isCurrent(pathname: string, href: string): boolean {
+  return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+}

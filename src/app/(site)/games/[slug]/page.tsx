@@ -140,7 +140,7 @@ export default async function GamePage({ params }: Props) {
               <h2 className="hb-h" id="details-h">
                 {t.game.details}
               </h2>
-              <div className="hb-prose prose-rte" dangerouslySetInnerHTML={{ __html: description }} />
+              <div className="hb-prose" dangerouslySetInnerHTML={{ __html: description }} />
             </section>
           )}
           <Comments gameId={game.id} initial={comments} isMember={Boolean(viewer)} />

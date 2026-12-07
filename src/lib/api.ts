@@ -258,8 +258,6 @@ export const browserApi = {
     return (await res.json()) as { url: string };
   },
 
-  uploadScreenshot: async (file: File) =>
-    browserApi.uploadMedia(file, "screenshot"),
 
   getGameComments: (
     gameId: string,

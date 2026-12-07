@@ -200,20 +200,3 @@
     *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
   }
 }
-
-/* Rich text: Tiptap editor (.rte-content) and the game page (.prose-rte) */
-.rte-content p.is-editor-empty:first-child::before {
-  content: attr(data-placeholder);
-  float: left;
-  color: var(--color-muted);
-  pointer-events: none;
-  height: 0;
-}
-.rte-content h2, .prose-rte h2 { font: 500 var(--text-h3)/var(--lh-h3) var(--font-display); color: var(--color-text); margin: var(--space-5) 0 var(--space-2); }
-.rte-content p, .prose-rte p { margin: 0 0 var(--space-3); line-height: var(--lh-body); }
-.rte-content ul, .prose-rte ul, .rte-content ol, .prose-rte ol { margin: 0 0 var(--space-3) var(--space-5); }
-.rte-content ul, .prose-rte ul { list-style: disc; }
-.rte-content ol, .prose-rte ol { list-style: decimal; }
-.rte-content li, .prose-rte li { line-height: var(--lh-body); margin-bottom: var(--space-1); }
-.rte-content strong, .prose-rte strong { font-weight: 600; color: var(--color-text); }
-.rte-content u, .prose-rte u { text-decoration: underline; }

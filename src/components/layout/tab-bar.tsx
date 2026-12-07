@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icon, type IconName } from "@/components/ui/icon";
+import { isCurrent } from "@/lib/routes";
 import { t } from "@/lib/strings";
-
 
 const TABS: { href: string; label: string; icon: IconName }[] = [
   { href: "/", label: t.nav.home, icon: "home" },
@@ -21,7 +21,7 @@ export function TabBar() {
   return (
     <nav className="hb-tabbar" aria-label="Main">
       {TABS.map((tab) => (
-        <Link key={tab.href} href={tab.href} aria-current={pathname === tab.href ? "page" : undefined}>
+        <Link key={tab.href} href={tab.href} aria-current={isCurrent(pathname, tab.href) ? "page" : undefined}>
           <Icon name={tab.icon} />
           {tab.label}
         </Link>

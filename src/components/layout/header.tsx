@@ -9,6 +9,7 @@ import { ButtonLink, IconButton } from "@/components/ui/button";
 import { Menu } from "@/components/ui/menu";
 import { browserApi } from "@/lib/api";
 import { userHref } from "@/lib/routes";
+import { isCurrent } from "@/lib/routes";
 import { t } from "@/lib/strings";
 import type { User } from "@/types/api";
 import { SearchBox } from "./search-box";
@@ -18,10 +19,6 @@ const NAV = [
   { href: "/browse", label: t.nav.browse },
   { href: "/my-list", label: t.nav.myList },
 ];
-
-export function isCurrent(pathname: string, href: string) {
-  return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
-}
 
 interface HeaderProps {
   user: User | null;

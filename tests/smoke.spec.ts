@@ -1,186 +1,133 @@
-import { test, expect, Page } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 
-const BASE = "http://localhost:3000";
+// Runs against the real local API with the seed data (Test User owns Neon Runner).
 const DEV_COOKIE = {
   name: "session_id",
   value: "dev_session_token_1234567890abcdef0000000000000000",
   domain: "localhost",
   path: "/",
 };
-const UUID = "c3333333-0000-0000-0000-000000000001"; // seed: Neon Runner, owned by test user
+const GAME = "/games/neon-runner";
 
-type RouteObservation = {
-  path: string;
-  status: number;
-  consoleErrors: string[];
-  failedRequests: Array<{ url: string; status: number | string }>;
-};
-
-async function visit(page: Page, path: string): Promise<RouteObservation> {
-  const consoleErrors: string[] = [];
-  const failedRequests: Array<{ url: string; status: number | string }> = [];
-
-  page.on("console", (msg) => {
-    if (msg.type() === "error") consoleErrors.push(msg.text());
+function watchErrors(page: Page): string[] {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => {
+    if (m.type() === "error") errors.push(m.text());
   });
-  page.on("requestfailed", (req) =>
-    failedRequests.push({ url: req.url(), status: req.failure()?.errorText ?? "failed" }),
-  );
-  page.on("response", (resp) => {
-    if (resp.status() >= 400 && resp.url().includes("/api/v1/")) {
-      failedRequests.push({ url: resp.url(), status: resp.status() });
-    }
-  });
-
-  const resp = await page.goto(`${BASE}${path}`, { waitUntil: "domcontentloaded" });
-  return {
-    path,
-    status: resp?.status() ?? 0,
-    consoleErrors,
-    failedRequests,
-  };
+  return errors;
 }
 
-test.describe.configure({ mode: "serial" });
+async function noHorizontalScroll(page: Page) {
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+}
 
-test.describe("Public (no cookie)", () => {
-  test("home renders games", async ({ page }) => {
-    const obs = await visit(page, "/");
-    expect(obs.status).toBe(200);
-    const headings = await page.locator("h1, h2").allInnerTexts();
-    console.log(`[/] headings:`, headings);
-    console.log(`[/] console errors:`, obs.consoleErrors);
-    console.log(`[/] failed /api/v1 requests:`, obs.failedRequests);
-    await page.screenshot({ path: "tests/_shots/01-home.png", fullPage: true });
+test.describe("Public (guest)", () => {
+  test("home shows the hero and the rows", async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 2, name: "Trending" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: "Most liked" })).toBeVisible();
+    await noHorizontalScroll(page);
+    expect(errors).toEqual([]);
   });
 
-  test("browse", async ({ page }) => {
-    const obs = await visit(page, "/browse");
-    expect(obs.status).toBe(200);
-    const bodyText = (await page.locator("body").innerText()).slice(0, 500);
-    console.log(`[/browse] body preview:`, bodyText);
-    console.log(`[/browse] console errors:`, obs.consoleErrors);
-    console.log(`[/browse] failed /api/v1 requests:`, obs.failedRequests);
-    await page.screenshot({ path: "tests/_shots/02-browse.png", fullPage: true });
+  test("browse filters and sort", async ({ page }) => {
+    await page.goto("/browse");
+    await expect(page.getByRole("heading", { level: 1, name: "Browse" })).toBeVisible();
+    await page.getByRole("tab", { name: "Newest" }).click();
+    await expect(page).toHaveURL(/sort=newest/);
   });
 
-  test("game detail (by UUID)", async ({ page }) => {
-    const obs = await visit(page, `/games/${UUID}`);
-    expect(obs.status).toBe(200);
-    const h1 = await page.locator("h1").first().innerText();
-    console.log(`[/games/${UUID}] h1:`, h1);
-    const commentsHeading = await page
-      .locator('h2:has-text("Comments")')
-      .first()
-      .innerText()
-      .catch(() => "<missing>");
-    console.log(`[/games/${UUID}] comments heading:`, commentsHeading);
-    console.log(`[/games/${UUID}] console errors:`, obs.consoleErrors);
-    console.log(`[/games/${UUID}] failed /api/v1 requests:`, obs.failedRequests);
-    await page.screenshot({ path: "tests/_shots/03-game-detail.png", fullPage: true });
+  test("game page: Play, facts and the guest comment box", async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto(GAME);
+    await expect(page.getByRole("heading", { level: 1, name: "Neon Runner" })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Play/ }).first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: "ความคิดเห็น" })).toBeVisible();
+    await expect(page.getByText("Login เพื่อใช้ชื่อของคุณ")).toBeVisible();
+    expect(errors).toEqual([]);
   });
 
-  test("login page", async ({ page }) => {
-    const obs = await visit(page, "/login");
-    expect(obs.status).toBe(200);
-    const buttons = await page.locator("button, a").allInnerTexts();
-    console.log(`[/login] buttons:`, buttons.filter((t) => t.trim()));
-    await page.screenshot({ path: "tests/_shots/04-login.png", fullPage: true });
+  test("Like as a guest asks to Login", async ({ page }) => {
+    await page.goto(GAME);
+    await page.locator(".hb-gpage").getByRole("button", { name: /Like/ }).first().click();
+    await expect(page.getByRole("status").getByRole("button", { name: "Login" })).toBeVisible();
+  });
+
+  test("login page keeps next", async ({ page }) => {
+    await page.goto("/login?next=/my-list");
+    for (const p of ["Google", "Facebook", "Discord"]) {
+      await expect(page.getByRole("button", { name: `Continue with ${p}` })).toBeVisible();
+    }
+    // Stop at the API's start URL instead of following the redirect to Discord.
+    const isStart = (url: URL) => url.pathname.endsWith("/auth/discord/start");
+    await page.route(isStart, (route) => route.fulfill({ status: 200, contentType: "text/html", body: "ok" }));
+    const start = page.waitForRequest((req) => isStart(new URL(req.url())));
+    await page.getByRole("button", { name: "Continue with Discord" }).click();
+    expect((await start).url()).toMatch(/next=%2Fmy-list/);
+  });
+
+  test("private pages send guests to Login", async ({ page }) => {
+    await page.goto("/my-list");
+    await expect(page).toHaveURL(/\/login\?next=%2Fmy-list/);
+  });
+
+  // The loading skeleton streams first, so Next keeps status 200 and marks the page noindex.
+  test("unknown game shows the not-found page", async ({ page }) => {
+    await page.goto("/games/does-not-exist-xyz");
+    await expect(page.getByRole("heading", { level: 1, name: "ไม่เจอหน้านี้" })).toBeVisible();
+    await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute("content", "noindex");
   });
 });
 
-test.describe("Authed (dev cookie)", () => {
+test.describe("Signed in (dev cookie)", () => {
   test.beforeEach(async ({ context }) => {
     await context.addCookies([DEV_COOKIE]);
   });
 
-  test("home with session", async ({ page }) => {
-    const obs = await visit(page, "/");
-    expect(obs.status).toBe(200);
-    console.log(`[/ authed] failed /api/v1:`, obs.failedRequests);
-    await page.screenshot({ path: "tests/_shots/05-home-authed.png", fullPage: true });
+  test("my list", async ({ page }) => {
+    await page.goto("/my-list");
+    await expect(page.getByRole("heading", { level: 1, name: "My list" })).toBeVisible();
   });
 
-  test("my-list", async ({ page }) => {
-    const obs = await visit(page, "/my-list");
-    expect(obs.status).toBe(200);
-    const bodyText = (await page.locator("body").innerText()).slice(0, 500);
-    console.log(`[/my-list] body preview:`, bodyText);
-    console.log(`[/my-list] console errors:`, obs.consoleErrors);
-    console.log(`[/my-list] failed /api/v1:`, obs.failedRequests);
-    await page.screenshot({ path: "tests/_shots/06-my-list.png", fullPage: true });
+  test("my games tabs", async ({ page }) => {
+    await page.goto("/games/mine");
+    await expect(page.getByRole("heading", { level: 1, name: "My games" })).toBeVisible();
+    await page.getByRole("tab", { name: /Published/ }).click();
+    await expect(page.getByRole("tab", { name: /Published/ })).toHaveAttribute("aria-selected", "true");
   });
 
-  test("games/mine", async ({ page }) => {
-    const obs = await visit(page, "/games/mine");
-    expect(obs.status).toBe(200);
-    const rows = await page.locator("article, h3").allInnerTexts();
-    console.log(`[/games/mine] rows:`, rows);
-    console.log(`[/games/mine] console errors:`, obs.consoleErrors);
-    console.log(`[/games/mine] failed /api/v1:`, obs.failedRequests);
-    await page.screenshot({ path: "tests/_shots/07-games-mine.png", fullPage: true });
+  test("add game: Publish on an empty form marks the missing fields", async ({ page }) => {
+    await page.goto("/games/new");
+    await page.getByRole("button", { name: "Publish" }).first().click();
+    await expect(page.getByLabel("ชื่อเกม")).toBeFocused();
+    await expect(page.locator("[aria-invalid=true]").first()).toBeVisible();
   });
 
-  test("games/new (form)", async ({ page }) => {
-    const obs = await visit(page, "/games/new");
-    expect(obs.status).toBe(200);
-    const inputs = await page.locator("input, textarea, select").count();
-    console.log(`[/games/new] input count:`, inputs);
-    console.log(`[/games/new] console errors:`, obs.consoleErrors);
-    console.log(`[/games/new] failed /api/v1:`, obs.failedRequests);
-    await page.screenshot({ path: "tests/_shots/08-games-new.png", fullPage: true });
+  test("settings: theme switch", async ({ page }) => {
+    await page.goto("/settings");
+    await expect(page.getByRole("heading", { level: 1, name: "Settings" })).toBeVisible();
+    await page.getByRole("tab", { name: "Dark" }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await page.getByRole("tab", { name: "System" }).click();
   });
 
-  test("settings", async ({ page }) => {
-    const obs = await visit(page, "/settings");
-    expect(obs.status).toBe(200);
-    const nameValue = await page.locator('#displayName').inputValue().catch(() => "<none>");
-    const bioValue = await page.locator('#bio').inputValue().catch(() => "<none>");
-    console.log(`[/settings] display_name:`, nameValue);
-    console.log(`[/settings] bio:`, bioValue);
-    console.log(`[/settings] console errors:`, obs.consoleErrors);
-    console.log(`[/settings] failed /api/v1:`, obs.failedRequests);
-    await page.screenshot({ path: "tests/_shots/09-settings.png", fullPage: true });
+  test("comment: post, then delete", async ({ page }) => {
+    await page.goto(GAME);
+    const text = `smoke ${Date.now()}`;
+    await page.getByRole("textbox", { name: "ความคิดเห็น" }).fill(text);
+    await page.getByRole("button", { name: "Post" }).click();
+    const comment = page.locator("article", { hasText: text });
+    await expect(comment).toBeVisible();
+    await comment.getByRole("button", { name: /Delete/ }).click();
+    await expect(comment).toHaveCount(0);
   });
 
-  test("game detail — post + delete a comment", async ({ page }) => {
-    await page.goto(`${BASE}/games/${UUID}`, { waitUntil: "domcontentloaded" });
-    // Wait for client-side session to hydrate; composer only renders when useSession resolves
-    await page.waitForSelector("textarea", { timeout: 10000 }).catch(() => undefined);
-    const beforeCount = await page.locator('h2:has-text("Comments")').first().innerText().catch(() => "<missing>");
-    console.log(`[comment flow] header before:`, beforeCount);
-
-    const textarea = page.locator('textarea').first();
-    if (await textarea.count() === 0) {
-      console.log(`[comment flow] textarea missing — signed-out branch rendered?`);
-      await page.screenshot({ path: "tests/_shots/10-comment-no-textarea.png", fullPage: true });
-      return;
-    }
-    const marker = `playwright-e2e-${Date.now()}`;
-    await textarea.fill(marker);
-
-    const postBtn = page.getByRole("button", { name: /post/i }).first();
-    await postBtn.click();
-    await page.waitForTimeout(1000);
-    const afterCount = await page.locator('h2:has-text("Comments")').first().innerText().catch(() => "<missing>");
-    console.log(`[comment flow] header after post:`, afterCount);
-    await page.screenshot({ path: "tests/_shots/10-comment-posted.png", fullPage: true });
-
-    const row = page.locator(`text=${marker}`).first();
-    const rowVisible = await row.count();
-    console.log(`[comment flow] posted marker visible:`, rowVisible);
-
-    if (rowVisible > 0) {
-      const deleteBtn = page.getByRole("button", { name: /delete/i }).first();
-      if (await deleteBtn.count() > 0) {
-        await deleteBtn.click();
-        await page.waitForTimeout(1000);
-        const stillVisible = await page.locator(`text=${marker}`).count();
-        console.log(`[comment flow] after delete, marker visible:`, stillVisible);
-      } else {
-        console.log(`[comment flow] no delete button found`);
-      }
-    }
-    await page.screenshot({ path: "tests/_shots/11-comment-deleted.png", fullPage: true });
+  test("developer profile from the game page", async ({ page }) => {
+    await page.goto(GAME);
+    await page.locator(".hb-gpage a[href^='/u/']").first().click();
+    await expect(page.getByRole("heading", { level: 1, name: "Test User" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "เกมที่ Publish" })).toBeVisible();
   });
 });

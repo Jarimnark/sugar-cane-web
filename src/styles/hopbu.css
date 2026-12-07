@@ -543,6 +543,13 @@ fieldset.hb-fieldset legend { padding: 0; margin-bottom: 4px; }
 .hb-gpage__body { grid-area: body; min-width: 0; display: grid; gap: var(--space-10); align-content: start; }
 .hb-prose p + p { margin-top: var(--space-3); }
 .hb-prose { color: var(--color-text-2); max-width: 68ch; }
+/* Game descriptions keep simple formatting from older games: headings, lists, bold */
+.hb-prose h2 { font: 500 var(--text-h3)/var(--lh-h3) var(--font-display); color: var(--color-text); margin: var(--space-5) 0 var(--space-2); }
+.hb-prose :is(ul, ol) { margin: var(--space-3) 0 var(--space-3) var(--space-5); }
+.hb-prose ul { list-style: disc; }
+.hb-prose ol { list-style: decimal; }
+.hb-prose li { line-height: var(--lh-body); margin-bottom: var(--space-1); }
+.hb-prose strong { font-weight: 600; color: var(--color-text); }
 .hb-gpage__related { grid-area: related; container-type: inline-size; min-width: 0; }
 @container app (min-width: 1024px) {
   .hb-gpage { grid-template-columns: minmax(0, 1fr) 360px; grid-template-areas: "media side" "body side" "related related"; gap: var(--space-10) var(--space-10); }
