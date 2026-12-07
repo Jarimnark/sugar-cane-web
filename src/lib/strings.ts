@@ -95,6 +95,18 @@ export const t = {
     comments: "ยังไม่มีความคิดเห็น เป็นคนแรกเลย",
   },
 
+  myGames: {
+    sub: "เกมที่คุณลงไว้ทั้งหมด",
+    views: (n: string) => `${n} Views`,
+    edited: (when: string) => `แก้ล่าสุด ${when}`,
+    more: (name: string) => `More: ${name}`,
+    deleteTitle: (name: string) => `ลบ ${name} ถาวร?`,
+    deleteBody: "Like และความคิดเห็นทั้งหมดของเกมนี้จะหายไปด้วย และเอากลับมาไม่ได้",
+    publishIncomplete: "ยัง Publish ไม่ได้ ข้อมูลยังไม่ครบ ไปเติมในหน้า Edit",
+    tabs: "สถานะเกม",
+    emptyTab: "ไม่มีเกมในแท็บนี้",
+  },
+
   firstTime: {
     title: "ยินดีต้อนรับสู่ Hopbu",
     body: "ชื่อนี้จะโชว์บนเกมและความคิดเห็นของคุณ เปลี่ยนทีหลังได้ใน Settings",

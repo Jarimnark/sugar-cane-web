@@ -39,7 +39,8 @@ export interface Game {
   platforms?: OptionItem[];
   video_links?: string[];
   screenshots?: string[];
-  status: "draft" | "published";
+  /** The API says "drafted"; the UI calls it Draft. Use isPublished(). */
+  status: "drafted" | "published";
   like_count: number;
   visit_count: number;
   badge?: string;

@@ -90,3 +90,8 @@ export const ANDROID_URL_RE =
   /^https:\/\/play\.google\.com\/store\/apps\/details\?id=[\w.]+/;
 
 export const IOS_URL_RE = /^https:\/\/apps\.apple\.com\//;
+
+/** The API's status "drafted" is shown as Draft. */
+export function isPublished(game: { status: string }): boolean {
+  return game.status === "published";
+}

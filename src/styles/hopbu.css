@@ -218,6 +218,9 @@ fieldset.hb-fieldset legend { padding: 0; margin-bottom: 4px; }
 .hb-gcard__art > img { transition: transform var(--dur-slow) var(--ease-out); }
 .hb-gcard__link:hover .hb-gcard__art > img { transform: scale(1.04); }
 
+/* Row list (My games): a container so rows stack on narrow widths; tabs above sit close */
+.hb-grows { container-type: inline-size; }
+.hb-tabs + .hb-grows { margin-top: var(--space-2); }
 .hb-grow { display: grid; grid-template-columns: 168px minmax(0, 1fr) auto; gap: var(--space-4); align-items: center; padding: var(--space-3) 0; border-bottom: 1px solid var(--color-line); }
 .hb-grow:last-child { border-bottom: 0; }
 .hb-grow__art { aspect-ratio: 16 / 9; border-radius: var(--radius-sm); overflow: hidden; display: block; }
@@ -279,7 +282,8 @@ fieldset.hb-fieldset legend { padding: 0; margin-bottom: 4px; }
 .hb-menu hr { border: 0; border-top: 1px solid var(--color-line); margin: 6px 0; }
 
 /* Dialog */
-.hb-dialog { width: min(440px, calc(100% - 32px)); padding: var(--space-6); border: 0; border-radius: var(--radius-lg); background: var(--color-surface); color: var(--color-text); box-shadow: var(--shadow-3); }
+/* margin:auto centres the modal; set here because CSS resets zero it */
+.hb-dialog { margin: auto; width: min(440px, calc(100% - 32px)); padding: var(--space-6); border: 0; border-radius: var(--radius-lg); background: var(--color-surface); color: var(--color-text); box-shadow: var(--shadow-3); }
 .hb-dialog::backdrop { background: var(--color-scrim); }
 .hb-dialog h3 { font: 500 var(--text-h3)/var(--lh-h3) var(--font-display); margin: 0 0 var(--space-2); }
 .hb-dialog p { color: var(--color-text-2); }

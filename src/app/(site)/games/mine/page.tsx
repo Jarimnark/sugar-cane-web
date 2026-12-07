@@ -1,53 +1,41 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { serverApi } from "@/lib/api";
-import MyGameRow from "../_components/my-game-row";
+import { redirect } from "next/navigation";
+import { RetryButton } from "@/components/system/retry";
+import { ButtonLink } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
+import { PageHead } from "@/components/ui/section";
+import { Alert, EmptyState } from "@/components/ui/states";
+import { ApiError, serverApi } from "@/lib/api";
+import { t } from "@/lib/strings";
+import { MyGamesView } from "./my-games-view";
 
-export const metadata: Metadata = {
-  title: "My Games",
-};
+export const metadata: Metadata = { title: t.nav.myGames };
 
 export default async function MyGamesPage() {
-  const items = await serverApi.getMyGames();
+  const games = await serverApi.getMyGames().catch((err) => {
+    if (err instanceof ApiError && err.status === 401) redirect("/login?next=/games/mine");
+    return null;
+  });
 
-  const sorted = [...items].sort(
-    (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
+  const addGame = (
+    <ButtonLink href="/games/new" variant="primary">
+      <Icon name="plus" />
+      {t.nav.addGame}
+    </ButtonLink>
   );
 
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-10">
-      <div className="flex items-center justify-between gap-4 mb-8">
-        <h1 className="font-display font-extrabold text-3xl tracking-tight text-text">
-          My games
-        </h1>
-        <Link
-          href="/games/new"
-          className="inline-flex items-center justify-center h-11 px-5 text-nav rounded-full bg-accent text-text font-semibold hover:opacity-90 transition-opacity"
-        >
-          Add game
-        </Link>
-      </div>
-
-      {sorted.length === 0 ? (
-        <div className="rounded-xl border border-border bg-surface p-10 text-center">
-          <p className="text-text font-semibold mb-2">No games yet</p>
-          <p className="text-muted text-sm mb-6">
-            Add your first game to see it listed here.
-          </p>
-          <Link
-            href="/games/new"
-            className="inline-flex items-center justify-center h-11 px-5 text-nav rounded-full bg-accent text-text font-semibold hover:opacity-90 transition-opacity"
-          >
-            Add your first game
-          </Link>
-        </div>
+    <>
+      <PageHead title={t.nav.myGames} sub={t.myGames.sub} actions={games?.length ? addGame : undefined} />
+      {!games ? (
+        <Alert variant="error" action={<RetryButton />}>
+          {t.error.network}
+        </Alert>
+      ) : games.length === 0 ? (
+        <EmptyState icon="pad" title={t.empty.myGames} action={addGame} />
       ) : (
-        <div className="flex flex-col gap-3">
-          {sorted.map((game) => (
-            <MyGameRow key={game.id} game={game} />
-          ))}
-        </div>
+        <MyGamesView initial={games} />
       )}
-    </div>
+    </>
   );
 }

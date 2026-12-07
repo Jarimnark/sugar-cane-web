@@ -221,6 +221,8 @@ export const browserApi = {
       query: { publish },
       body: payload,
     }),
+  publishMyGame: (id: string) => browserRequest<MyGame>(`/me/game/${id}/publish`, { method: "POST" }),
+  unpublishMyGame: (id: string) => browserRequest<MyGame>(`/me/game/${id}/unpublish`, { method: "POST" }),
   deleteMyGame: (id: string) =>
     browserRequest<void>(`/me/game/${id}`, { method: "DELETE" }),
 
