@@ -2,11 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import Button from "@/components/ui/button";
-import FormField from "@/components/ui/form-field";
-import Input from "@/components/ui/input";
+import Button from "@/components/legacy/button";
+import FormField from "@/components/legacy/form-field";
+import Input from "@/components/legacy/input";
 import RichTextEditor from "@/components/ui/rich-text-editor";
-import Select from "@/components/ui/select";
+import Select from "@/components/legacy/select";
 import { ApiError, browserApi } from "@/lib/api";
 import {
   ALLOWED_IMAGE_TYPES,

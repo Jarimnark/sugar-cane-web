@@ -1,41 +1,96 @@
-import { forwardRef, type ButtonHTMLAttributes } from "react";
+import Link from "next/link";
+import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { Icon, type IconName } from "./icon";
 
-type Variant = "primary" | "secondary" | "ghost";
-type Size = "sm" | "md" | "lg";
+export type ButtonVariant = "play" | "primary" | "secondary" | "ghost" | "danger" | "danger-ghost";
+export type ButtonSize = "sm" | "md" | "lg";
 
-export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: Variant;
-  size?: Size;
-  fullWidth?: boolean;
+interface Common {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  icon?: IconName;
+  block?: boolean;
+  className?: string;
+  children?: ReactNode;
 }
 
-const variantStyles: Record<Variant, string> = {
-  primary: "bg-accent text-text hover:opacity-90",
-  secondary: "bg-bg text-text border border-border-strong hover:bg-surface",
-  ghost: "bg-transparent text-text hover:bg-surface",
-};
-
-const sizeStyles: Record<Size, string> = {
-  sm: "h-9 px-4 text-sm rounded-full",
-  md: "h-11 px-5 text-nav rounded-full",
-  lg: "h-12 px-6 text-base rounded-full",
-};
-
-const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { variant = "primary", size = "md", fullWidth, className = "", type = "button", ...rest },
-  ref,
-) {
-  const classes = [
-    "inline-flex items-center justify-center gap-2 font-semibold transition-colors transition-opacity cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed",
-    variantStyles[variant],
-    sizeStyles[size],
-    fullWidth ? "w-full" : "",
+function classes({ variant = "secondary", size = "md", block, className }: Common, loading?: boolean) {
+  return [
+    "hb-btn",
+    `hb-btn--${variant}`,
+    size !== "md" && `hb-btn--${size}`,
+    block && "hb-btn--block",
+    loading && "is-loading",
     className,
   ]
     .filter(Boolean)
     .join(" ");
+}
 
-  return <button ref={ref} type={type} className={classes} {...rest} />;
-});
+interface ButtonProps extends Common, Omit<ButtonHTMLAttributes<HTMLButtonElement>, "className" | "children"> {
+  loading?: boolean;
+}
 
-export default Button;
+export function Button({ variant, size, icon, block, className, loading, children, type = "button", ...rest }: ButtonProps) {
+  return (
+    <button
+      type={type}
+      className={classes({ variant, size, block, className }, loading)}
+      aria-busy={loading || undefined}
+      {...rest}
+    >
+      {icon && <Icon name={icon} filled={icon === "play"} />}
+      {children}
+    </button>
+  );
+}
+
+interface ButtonLinkProps extends Common {
+  href: string;
+  /** External links (Play) open in a new tab. */
+  external?: boolean;
+  onClick?: () => void;
+}
+
+export function ButtonLink({ href, external, variant, size, icon, block, className, children, onClick }: ButtonLinkProps) {
+  const cls = classes({ variant, size, block, className });
+  const inner = (
+    <>
+      {icon && <Icon name={icon} filled={icon === "play"} />}
+      {children}
+    </>
+  );
+  if (external) {
+    return (
+      <a href={href} className={cls} target="_blank" rel="noopener noreferrer" onClick={onClick}>
+        {inner}
+      </a>
+    );
+  }
+  return (
+    <Link href={href} className={cls} onClick={onClick}>
+      {inner}
+    </Link>
+  );
+}
+
+interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> {
+  icon: IconName;
+  /** Always required: icon-only buttons need a name for screen readers. */
+  label: string;
+  outline?: boolean;
+}
+
+export function IconButton({ icon, label, outline, className, type = "button", ...rest }: IconButtonProps) {
+  return (
+    <button
+      type={type}
+      className={`hb-icon-btn${outline ? " hb-icon-btn--outline" : ""}${className ? ` ${className}` : ""}`}
+      aria-label={label}
+      title={label}
+      {...rest}
+    >
+      <Icon name={icon} />
+    </button>
+  );
+}

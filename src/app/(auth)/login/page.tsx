@@ -2,7 +2,7 @@
 
 import { browserApi } from "@/lib/api";
 import type { OAuthProvider } from "@/types/api";
-import Button from "@/components/ui/button";
+import Button from "@/components/legacy/button";
 
 export default function LoginPage() {
   const signIn = (provider: OAuthProvider) => () => {

@@ -1,34 +1,205 @@
 @import "tailwindcss";
+@import "../styles/hopbu.css" layer(components);
 
-@theme inline {
-  --color-bg: #ffffff;
-  --color-text: #141a14;
-  --color-muted: #5b6658;
-  --color-border: #e6eae2;
-  --color-surface: #f3f5f0;
-  --color-accent: #5cd068;
+/* =========================================================
+   Hopbu tokens. Source of truth: docs/design-system/index.html
+   (Tokens export). Light by default; dark follows the system
+   unless the user picks a theme (data-theme on <html>).
+   Tailwind's default palette is removed so only tokens exist.
+   ========================================================= */
+@theme static {
+  --color-*: initial;
+  --color-bg: #F6F6F7;
+  --color-surface: #FFFFFF;
+  --color-sunk: #EDEDEF;
+  --color-line: #E0E0E3;
+  --color-line-strong: #C8C8CD;
+  --color-text: #18181B;
+  --color-text-2: #45454D;
+  --color-muted: #606068;
+  --color-brand: #18181B;
+  --color-brand-hover: #2E2E33;
+  --color-brand-tint: #E7E7EA;
+  --color-play: #2B50E8;
+  --color-play-hover: #3F62F0;
+  --color-play-edge: #1A35A8;
+  --color-on-play: #FFFFFF;
+  --color-like: #C41A50;
+  --color-like-tint: #FDE6EE;
+  --color-focus: #2B50E8;
+  --color-success: #19734E;
+  --color-success-tint: #DDF3E8;
+  --color-warning: #8F5500;
+  --color-warning-tint: #FBEBD0;
+  --color-danger: #B52C36;
+  --color-danger-tint: #FBE3E4;
+  --color-scrim: rgba(20, 20, 24, .55);
 
-  --font-sans: "Figtree", system-ui, sans-serif;
-  --font-display: "Bricolage Grotesque", sans-serif;
+  --font-display: var(--font-kanit), var(--font-plex), system-ui, sans-serif;
+  --font-body: var(--font-plex), system-ui, sans-serif;
+  --font-sans: var(--font-plex), system-ui, sans-serif;
 
-  --text-nav: 0.9375rem;        /* 15px — nav/button text */
-  --color-border-strong: #d3d9ce; /* pill button borders */
+  --text-display-xl: 3rem;
+  --text-display-xl--line-height: 1.2;
+  --text-display: 2.5rem;
+  --text-display--line-height: 1.25;
+  --text-h1: 2rem;
+  --text-h1--line-height: 1.3;
+  --text-h2: 1.5rem;
+  --text-h2--line-height: 1.35;
+  --text-h3: 1.25rem;
+  --text-h3--line-height: 1.4;
+  --text-body-lg: 1.125rem;
+  --text-body-lg--line-height: 1.7;
+  --text-body: 1rem;
+  --text-body--line-height: 1.7;
+  --text-body-sm: 0.875rem;
+  --text-body-sm--line-height: 1.6;
+  --text-label: 0.875rem;
+  --text-label--line-height: 1.4;
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.5;
 
-  --color-hero-bg: #f1ecff;
-  --color-hero-text: #4d4766;
-  --color-hero-circle: #e3daff;
-  --color-hero-ring: #c9b8f5;
-  --color-hero-square: #d6c9fb;
+  --radius-*: initial;
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-full: 999px;
+
+  --shadow-*: initial;
+  --shadow-1: 0 1px 2px rgba(20, 22, 40, .06);
+  --shadow-2: 0 8px 24px rgba(20, 22, 40, .12);
+  --shadow-3: 0 24px 64px rgba(20, 22, 40, .22);
+
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+
+  /* Container query sizes used with @container/app (see .hb-app) */
+  --container-tab: 48rem;
+  --container-desk: 64rem;
 }
 
-body {
-  background: var(--color-bg);
-  color: var(--color-text);
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
+:root {
+  --lh-display-xl: 1.2;
+  --lh-display: 1.25;
+  --lh-h1: 1.3;
+  --lh-h2: 1.35;
+  --lh-h3: 1.4;
+  --lh-body-lg: 1.7;
+  --lh-body: 1.7;
+  --lh-body-sm: 1.6;
+  --lh-label: 1.4;
+  --lh-caption: 1.5;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --dur-fast: 100ms;
+  --dur: 180ms;
+  --dur-slow: 280ms;
+  --container: 1200px;
+  --gutter: 16px;
+  --header-h: 64px;
+  --h-sm: 36px;
+  --h-md: 44px;
+  --h-lg: 52px;
+  color-scheme: light;
 }
 
-/* Tiptap editor placeholder */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-bg: #141416;
+    --color-surface: #1C1C1F;
+    --color-sunk: #0D0D0F;
+    --color-line: #2C2C31;
+    --color-line-strong: #3D3D44;
+    --color-text: #F2F2F3;
+    --color-text-2: #C2C2C8;
+    --color-muted: #94949C;
+    --color-brand: #F2F2F3;
+    --color-brand-hover: #FFFFFF;
+    --color-brand-tint: #2A2A2F;
+    --color-play: #3358F0;
+    --color-play-hover: #4A6BF5;
+    --color-play-edge: #1A35A8;
+    --color-on-play: #FFFFFF;
+    --color-like: #FF5C8A;
+    --color-like-tint: #3A1A2C;
+    --color-focus: #7D96FF;
+    --color-success: #52C990;
+    --color-success-tint: #12302A;
+    --color-warning: #F2AE4E;
+    --color-warning-tint: #33260F;
+    --color-danger: #FF7A80;
+    --color-danger-tint: #3A1A20;
+    --color-scrim: rgba(0, 0, 0, .65);
+    --shadow-1: 0 1px 2px rgba(0, 0, 0, .4);
+    --shadow-2: 0 8px 24px rgba(0, 0, 0, .45);
+    --shadow-3: 0 24px 64px rgba(0, 0, 0, .6);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --color-bg: #141416;
+  --color-surface: #1C1C1F;
+  --color-sunk: #0D0D0F;
+  --color-line: #2C2C31;
+  --color-line-strong: #3D3D44;
+  --color-text: #F2F2F3;
+  --color-text-2: #C2C2C8;
+  --color-muted: #94949C;
+  --color-brand: #F2F2F3;
+  --color-brand-hover: #FFFFFF;
+  --color-brand-tint: #2A2A2F;
+  --color-play: #3358F0;
+  --color-play-hover: #4A6BF5;
+  --color-play-edge: #1A35A8;
+  --color-on-play: #FFFFFF;
+  --color-like: #FF5C8A;
+  --color-like-tint: #3A1A2C;
+  --color-focus: #7D96FF;
+  --color-success: #52C990;
+  --color-success-tint: #12302A;
+  --color-warning: #F2AE4E;
+  --color-warning-tint: #33260F;
+  --color-danger: #FF7A80;
+  --color-danger-tint: #3A1A20;
+  --color-scrim: rgba(0, 0, 0, .65);
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, .4);
+  --shadow-2: 0 8px 24px rgba(0, 0, 0, .45);
+  --shadow-3: 0 24px 64px rgba(0, 0, 0, .6);
+  color-scheme: dark;
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    line-height: var(--lh-body);
+    -webkit-font-smoothing: antialiased;
+    font-variant-numeric: tabular-nums;
+  }
+  h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 500; }
+  a { color: var(--color-brand); text-underline-offset: 3px; }
+  a:hover { color: var(--color-brand-hover); }
+  :focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; border-radius: 4px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
+  }
+}
+
+/* Rich text: Tiptap editor (.rte-content) and the game page (.prose-rte) */
 .rte-content p.is-editor-empty:first-child::before {
   content: attr(data-placeholder);
   float: left;
@@ -36,36 +207,11 @@ body {
   pointer-events: none;
   height: 0;
 }
-
-/* Rich text content — shared between editor output and game detail display */
-.rte-content h2,
-.prose-rte h2 {
-  font-family: var(--font-display);
-  font-size: 1.2em;
-  font-weight: 700;
-  margin: 0.75em 0 0.25em;
-  line-height: 1.3;
-}
-.rte-content p,
-.prose-rte p {
-  margin: 0 0 0.5em;
-  line-height: 1.65;
-}
-.rte-content ul,
-.prose-rte ul {
-  margin: 0.25em 0 0.75em 1.25em;
-  list-style: disc;
-}
-.rte-content li,
-.prose-rte li {
-  line-height: 1.65;
-  margin-bottom: 0.2em;
-}
-.rte-content strong,
-.prose-rte strong {
-  font-weight: 700;
-}
-.rte-content u,
-.prose-rte u {
-  text-decoration: underline;
-}
+.rte-content h2, .prose-rte h2 { font: 500 var(--text-h3)/var(--lh-h3) var(--font-display); color: var(--color-text); margin: var(--space-5) 0 var(--space-2); }
+.rte-content p, .prose-rte p { margin: 0 0 var(--space-3); line-height: var(--lh-body); }
+.rte-content ul, .prose-rte ul, .rte-content ol, .prose-rte ol { margin: 0 0 var(--space-3) var(--space-5); }
+.rte-content ul, .prose-rte ul { list-style: disc; }
+.rte-content ol, .prose-rte ol { list-style: decimal; }
+.rte-content li, .prose-rte li { line-height: var(--lh-body); margin-bottom: var(--space-1); }
+.rte-content strong, .prose-rte strong { font-weight: 600; color: var(--color-text); }
+.rte-content u, .prose-rte u { text-decoration: underline; }

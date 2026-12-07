@@ -2,7 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTransition } from "react";
-import Select from "@/components/ui/select";
+import Select from "@/components/legacy/select";
 import type { GameSort } from "@/types/api";
 
 const SORT_OPTIONS: { value: GameSort; label: string }[] = [

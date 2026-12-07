@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { browserApi, ApiError } from "@/lib/api";
 import type { ConnectionStatus, OAuthProvider, SessionsSummary, User } from "@/types/api";
-import Button from "@/components/ui/button";
+import Button from "@/components/legacy/button";
 
 const PROVIDER_LABELS: Record<OAuthProvider, string> = {
   google: "Google",

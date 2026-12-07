@@ -1,20 +1,11 @@
-interface BadgeProps {
-  label: string;
-  variant?: "genre" | "platform" | "default";
+import type { ReactNode } from "react";
+
+export type BadgeVariant = "draft" | "published" | "dev" | "neutral" | "onart";
+
+export function Badge({ variant = "neutral", children }: { variant?: BadgeVariant; children: ReactNode }) {
+  return <span className={`hb-badge hb-badge--${variant}`}>{children}</span>;
 }
 
-export default function Badge({ label, variant = "default" }: BadgeProps) {
-  const styles = {
-    genre: "bg-accent/10 text-accent",
-    platform: "bg-surface text-muted",
-    default: "bg-surface text-muted",
-  };
-
-  return (
-    <span
-      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${styles[variant]}`}
-    >
-      {label}
-    </span>
-  );
+export function StatusBadge({ published }: { published: boolean }) {
+  return <Badge variant={published ? "published" : "draft"}>{published ? "Published" : "Draft"}</Badge>;
 }

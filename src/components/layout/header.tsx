@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import HopbuMark from "@/components/brand/hopbu-mark";
 import MobileSidebar from "@/components/layout/mobile-sidebar";
-import SearchBar from "@/components/ui/search-bar";
+import SearchBar from "@/components/legacy/search-bar";
 import { browserApi } from "@/lib/api";
 import { useSession } from "@/hooks/useSession";
 import type { CategoryItem } from "@/types/api";

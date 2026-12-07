@@ -1,0 +1,159 @@
+import { ApiError } from "./api";
+
+/* Every UI string, following docs/context/glossary.md:
+   English keywords for actions and nav, Thai sentences, casual tone. Thai only (D2). */
+
+export const t = {
+  brand: "Hopbu",
+  tagline: "ที่รวมเกมจากนักพัฒนาอินดี้ไทย",
+
+  nav: {
+    home: "Home",
+    browse: "Browse",
+    myList: "My list",
+    myGames: "My games",
+    profile: "Profile",
+    settings: "Settings",
+    theme: "Theme",
+    login: "Login",
+    logout: "Logout",
+    addGame: "Add game",
+    back: "ย้อนกลับ",
+    search: "ค้นหาเกม",
+    menu: "เมนูบัญชี",
+  },
+
+  action: {
+    play: "Play",
+    like: "Like",
+    save: "Save",
+    saved: "Saved",
+    share: "Share",
+    post: "Post",
+    edit: "Edit",
+    delete: "Delete",
+    cancel: "Cancel",
+    confirm: "Confirm",
+    publish: "Publish",
+    unpublish: "Unpublish",
+    saveDraft: "Save draft",
+    seeMore: "ดูเพิ่ม",
+    all: "ทั้งหมด",
+    filter: "Filter",
+    clearFilters: "Clear filters",
+    replace: "Replace",
+    connect: "Connect",
+    disconnect: "Disconnect",
+    copyLink: "Copy link",
+    retry: "Retry",
+    undo: "Undo",
+    skip: "ข้ามไปก่อน",
+    close: "ปิด",
+  },
+
+  rank: {
+    trending: "Trending",
+    mostLiked: "Most liked",
+    popular: "Popular",
+    new: "New",
+    newest: "Newest",
+    related: "Related games",
+  },
+
+  toast: {
+    loginToLike: "Login เพื่อกด Like และเก็บเกมไว้ใน My list",
+    loginToSave: "Login เพื่อกด Like และเก็บเกมไว้ใน My list",
+    linkCopied: "Copy link แล้ว",
+    posted: "Post แล้ว",
+    commentDeleted: "Delete ความคิดเห็นแล้ว",
+    restored: "เอากลับมาแล้ว",
+    draftSaved: "Save draft แล้ว",
+    published: "Publish แล้ว",
+    unpublished: "Unpublish แล้ว",
+    deleted: (name: string) => `Delete ${name} แล้ว`,
+    savedToList: "Save ไว้ใน My list แล้ว",
+    profileSaved: "Save แล้ว",
+    connected: (provider: string) => `Connect ${provider} แล้ว`,
+    disconnected: (provider: string) => `Disconnect ${provider} แล้ว`,
+  },
+
+  error: {
+    network: "ไม่สำเร็จ เช็กอินเทอร์เน็ตแล้วลองใหม่",
+    generic: "ไม่สำเร็จ ลองใหม่อีกครั้ง",
+    notFoundTitle: "ไม่เจอหน้านี้",
+    notFoundBody: "ลิงก์อาจผิด หรือเกมนี้ถูกลบไปแล้ว",
+    pageTitle: "โหลดหน้านี้ไม่สำเร็จ",
+  },
+
+  empty: {
+    myList: "My list ยังว่างอยู่",
+    myListBody: "ยังไม่มีเกมใน My list กด Save จากหน้าเกมที่ชอบได้เลย",
+    myGames: "ยังไม่มีเกม ลองลงเกมแรกดู",
+    search: (q: string) => `ไม่เจอเกมที่ตรงกับ “${q}”`,
+    searchHint: "ลองพิมพ์ชื่อสั้นลง หรือดูใน Browse",
+    browse: "ไม่เจอเกมที่ตรงกับ Filter นี้",
+    comments: "ยังไม่มีความคิดเห็น เป็นคนแรกเลย",
+  },
+
+  login: {
+    title: "Login",
+    body: "Login เพื่อกด Like, Save เกมไว้ใน My list และ Post ความคิดเห็น",
+    noPassword: "ไม่ต้องตั้งรหัสผ่าน",
+    with: (provider: string) => `Login with ${provider}`,
+  },
+
+  comment: {
+    heading: "ความคิดเห็น",
+    placeholder: "เขียนความคิดเห็น",
+    anonymous: "Anonymous",
+    anonymousHint: "ไม่โชว์ชื่อและรูปของคุณในความคิดเห็นนี้",
+    guestNote: "Login เพื่อใช้ชื่อของคุณ",
+    developer: "Developer",
+  },
+
+  form: {
+    optional: "ไม่บังคับ",
+    maxImage: "ไม่เกิน 5MB",
+    httpsOnly: "ต้องขึ้นต้นด้วย https://",
+    beforePublish: "ก่อน Publish",
+    unsavedChanges: "ยังไม่ได้ Save ออกจากหน้านี้เลยไหม",
+  },
+
+  settings: {
+    lastProvider: "ต้องเหลืออย่างน้อย 1 ช่องทาง",
+    notConnected: "ยังไม่ได้ Connect",
+  },
+} as const;
+
+/* API error codes (sugar-cane-service API_STATUS.md, Conventions) → Thai. */
+const ERROR_CODES: Record<string, string> = {
+  unauthorized: "Login ก่อนนะ แล้วลองอีกครั้ง",
+  forbidden: "คุณไม่มีสิทธิ์ทำสิ่งนี้",
+  not_found: "ไม่เจอสิ่งที่หา อาจถูกลบไปแล้ว",
+  conflict: "มีคนแก้ไปก่อนแล้ว รีเฟรชแล้วลองใหม่",
+  too_large: "ไฟล์ใหญ่เกินไป ไม่เกิน 5MB",
+  rate_limited: "ช้าลงหน่อยนะ รอสักครู่แล้วลองใหม่",
+  unavailable: "ระบบไม่ว่างชั่วคราว ลองใหม่อีกสักครู่",
+  invalid_field: "บางช่องยังไม่ถูกต้อง เช็กช่องที่ขึ้นสีแดง",
+  publish_incomplete: "ยัง Publish ไม่ได้ ใส่ช่องที่ขึ้นสีแดงให้ครบก่อนนะ",
+  invalid_event: "ไม่สำเร็จ ลองใหม่อีกครั้ง",
+  last_provider: "ต้องเหลืออย่างน้อย 1 ช่องทาง Connect อันอื่นก่อนแล้วค่อย Disconnect",
+  provider_in_use: "บัญชีนี้ผูกกับผู้ใช้อื่นอยู่แล้ว",
+  email_required: "บัญชีนี้ไม่มีอีเมลที่ยืนยันแล้ว ลองช่องทางอื่นนะ",
+  invalid_state: "Login หมดเวลา ลองใหม่อีกครั้ง",
+  oauth_cancelled: "ยกเลิก Login แล้ว",
+  oauth_failed: "Login ไม่สำเร็จ ลองใหม่อีกครั้ง",
+};
+
+/** Thai message for any thrown value; use it for toasts and inline alerts. */
+export function errorMessage(err: unknown): string {
+  if (err instanceof ApiError) return ERROR_CODES[err.code] ?? t.error.generic;
+  if (err instanceof TypeError) return t.error.network;
+  return t.error.generic;
+}
+
+/** Thai message for a ?error=<code> from the OAuth callback redirect. */
+export function errorForCode(code: string | null | undefined): string | null {
+  if (!code) return null;
+  return ERROR_CODES[code] ?? t.error.generic;
+}

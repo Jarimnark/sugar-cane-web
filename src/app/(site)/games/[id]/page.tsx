@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import sanitizeHtml from "sanitize-html";
 import { ApiError, serverApi } from "@/lib/api";
 import type { CommentListResponse, Game } from "@/types/api";
-import GameMediaHero from "@/components/ui/game-media-hero";
+import GameMediaHero from "@/components/legacy/game-media-hero";
 import Comments from "./_components/comments";
 import GameActions from "./_components/game-actions";
 import OwnerBanner from "./_components/owner-banner";

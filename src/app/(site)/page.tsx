@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { serverApi } from "@/lib/api";
-import HeroCard from "@/components/ui/hero-card";
-import GameTile from "@/components/ui/game-tile";
+import HeroCard from "@/components/legacy/hero-card";
+import GameTile from "@/components/legacy/game-tile";
 import type { Game } from "@/types/api";
 
 export const metadata: Metadata = {
@@ -18,8 +18,8 @@ export default async function HomePage() {
       {hero ? <HeroCard game={hero} /> : <EmptyHero />}
 
       <GameSection title="Trending" games={home.trending.slice(1)} />
-      <GameSection title="Most Popular" games={home.popular} />
-      <GameSection title="New this week" games={home.new} />
+      <GameSection title="Most liked" games={home.most_liked} />
+      <GameSection title="New" games={home.new} />
     </div>
   );
 }

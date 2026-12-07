@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import GameCard from "@/components/ui/game-card";
-import Button from "@/components/ui/button";
+import GameCard from "@/components/legacy/game-card";
+import Button from "@/components/legacy/button";
 import { serverApi } from "@/lib/api";
 import SortSelect from "./sort-select";
 

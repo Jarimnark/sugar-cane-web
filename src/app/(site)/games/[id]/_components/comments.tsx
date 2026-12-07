@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import Button from "@/components/ui/button";
-import Select from "@/components/ui/select";
+import Button from "@/components/legacy/button";
+import Select from "@/components/legacy/select";
 import { useSession } from "@/hooks/useSession";
 import { ApiError, browserApi } from "@/lib/api";
 import type { CommentListResponse, CommentSort, GameComment } from "@/types/api";

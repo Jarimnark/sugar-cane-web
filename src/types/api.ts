@@ -85,8 +85,9 @@ export interface GameListFilter {
 }
 
 export interface HomeResponse {
+  /** Views in the last 7 days; #1 is the Home hero. */
   trending: Game[];
-  popular: Game[];
+  most_liked: Game[];
   new: Game[];
 }
 

@@ -2,7 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTransition } from "react";
-import Select from "@/components/ui/select";
+import Select from "@/components/legacy/select";
 
 const SORT_OPTIONS = [
   { value: "added", label: "Recently added" },

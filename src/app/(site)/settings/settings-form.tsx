@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { ConnectionStatus, MyGame, SessionsSummary, User } from "@/types/api";
-import Tabs, { type TabItem } from "@/components/ui/tabs";
+import Tabs, { type TabItem } from "@/components/legacy/tabs";
 import ProfileTab from "./_components/profile-tab";
 import SecurityTab from "./_components/security-tab";
 import GamesTab from "./_components/games-tab";

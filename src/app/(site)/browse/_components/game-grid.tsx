@@ -2,8 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import Button from "@/components/ui/button";
-import GameCard from "@/components/ui/game-card";
+import Button from "@/components/legacy/button";
+import GameCard from "@/components/legacy/game-card";
 import { ApiError, browserApi } from "@/lib/api";
 import type { Game, GameListFilter } from "@/types/api";
 

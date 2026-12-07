@@ -3,9 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { browserApi, ApiError } from "@/lib/api";
-import Button from "@/components/ui/button";
-import Input from "@/components/ui/input";
-import FormField from "@/components/ui/form-field";
+import Button from "@/components/legacy/button";
+import Input from "@/components/legacy/input";
+import FormField from "@/components/legacy/form-field";
 
 interface FirstTimeFormProps {
   defaultEmail: string;

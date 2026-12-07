@@ -4,9 +4,9 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { browserApi, ApiError } from "@/lib/api";
 import type { User } from "@/types/api";
-import Button from "@/components/ui/button";
-import Input from "@/components/ui/input";
-import FormField from "@/components/ui/form-field";
+import Button from "@/components/legacy/button";
+import Input from "@/components/legacy/input";
+import FormField from "@/components/legacy/form-field";
 
 type Status = { kind: "idle" } | { kind: "saving" } | { kind: "ok" } | { kind: "error"; message: string };
 

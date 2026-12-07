@@ -23,6 +23,11 @@ import type {
 const API_PREFIX = "/api/v1";
 
 export class ApiError extends Error {
+  /** Stable machine code from the API, e.g. "publish_incomplete"; mapped to Thai in strings.ts. */
+  readonly code: string;
+  /** JSON field names the API rejected, for invalid_field / publish_incomplete. */
+  readonly fields: string[];
+
   constructor(
     public readonly status: number,
     message: string,
@@ -30,6 +35,22 @@ export class ApiError extends Error {
   ) {
     super(message);
     this.name = "ApiError";
+    const parsed = parseErrorBody(body);
+    this.code = parsed.code ?? "";
+    this.fields = parsed.fields ?? [];
+  }
+}
+
+function parseErrorBody(body: unknown): { code?: string; fields?: string[] } {
+  if (typeof body !== "string" || !body) return {};
+  try {
+    const json = JSON.parse(body) as { code?: unknown; fields?: unknown };
+    return {
+      code: typeof json.code === "string" ? json.code : undefined,
+      fields: Array.isArray(json.fields) ? json.fields.filter((f): f is string => typeof f === "string") : undefined,
+    };
+  } catch {
+    return {};
   }
 }
 

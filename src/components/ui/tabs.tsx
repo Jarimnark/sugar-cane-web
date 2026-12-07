@@ -1,60 +1,47 @@
-"use client";
+import type { ReactNode } from "react";
 
-import { useId, type ReactNode } from "react";
+export interface TabItem<V extends string> {
+  value: V;
+  label: ReactNode;
+  count?: number;
+}
 
-export interface TabItem {
-  value: string;
+interface TabsProps<V extends string> {
+  items: TabItem<V>[];
+  value: V;
+  onChange: (value: V) => void;
   label: string;
 }
 
-interface TabsProps {
-  value: string;
-  onChange: (value: string) => void;
-  items: TabItem[];
-  children: ReactNode;
-  ariaLabel?: string;
+export function Tabs<V extends string>({ items, value, onChange, label }: TabsProps<V>) {
+  return (
+    <div className="hb-tabs" role="tablist" aria-label={label}>
+      {items.map((it) => (
+        <button
+          key={it.value}
+          type="button"
+          role="tab"
+          className="hb-tab"
+          aria-selected={it.value === value}
+          onClick={() => onChange(it.value)}
+        >
+          {it.label}
+          {it.count !== undefined && <span className="count">{it.count}</span>}
+        </button>
+      ))}
+    </div>
+  );
 }
 
-export default function Tabs({ value, onChange, items, children, ariaLabel }: TabsProps) {
-  const baseId = useId();
-
+/** Small set of exclusive views, e.g. Browse sort or comment order. */
+export function Segmented<V extends string>({ items, value, onChange, label }: TabsProps<V>) {
   return (
-    <div className="flex flex-col gap-6">
-      <div
-        role="tablist"
-        aria-label={ariaLabel}
-        className="flex flex-wrap gap-2 border-b border-border pb-2 sm:gap-1 sm:border-0 sm:pb-0"
-      >
-        {items.map((item) => {
-          const active = item.value === value;
-          return (
-            <button
-              key={item.value}
-              id={`${baseId}-tab-${item.value}`}
-              role="tab"
-              type="button"
-              aria-selected={active}
-              aria-controls={`${baseId}-panel-${item.value}`}
-              onClick={() => onChange(item.value)}
-              className={[
-                "rounded-full px-4 py-2 text-nav font-semibold transition-colors cursor-pointer",
-                active
-                  ? "bg-accent text-text"
-                  : "bg-transparent text-muted hover:bg-surface hover:text-text",
-              ].join(" ")}
-            >
-              {item.label}
-            </button>
-          );
-        })}
-      </div>
-      <div
-        id={`${baseId}-panel-${value}`}
-        role="tabpanel"
-        aria-labelledby={`${baseId}-tab-${value}`}
-      >
-        {children}
-      </div>
+    <div className="hb-segmented" role="tablist" aria-label={label}>
+      {items.map((it) => (
+        <button key={it.value} type="button" role="tab" aria-selected={it.value === value} onClick={() => onChange(it.value)}>
+          {it.label}
+        </button>
+      ))}
     </div>
   );
 }

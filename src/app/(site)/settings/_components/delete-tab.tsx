@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { browserApi, ApiError } from "@/lib/api";
-import Button from "@/components/ui/button";
-import Input from "@/components/ui/input";
+import Button from "@/components/legacy/button";
+import Input from "@/components/legacy/input";
 
 export default function DeleteTab() {
   const [confirm, setConfirm] = useState("");

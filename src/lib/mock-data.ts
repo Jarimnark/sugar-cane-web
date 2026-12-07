@@ -291,7 +291,7 @@ export function getMockHome(): HomeResponse {
   const byLikes = [...MOCK_GAMES].sort((a, b) => b.like_count - a.like_count);
   return {
     trending: byLikes.slice(0, 4),
-    popular: byLikes.slice(4, 8),
+    most_liked: byLikes.slice(4, 8),
     new: [...MOCK_GAMES].slice(-4).reverse(),
   };
 }

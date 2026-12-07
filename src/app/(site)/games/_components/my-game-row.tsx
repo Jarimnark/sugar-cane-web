@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import Badge from "@/components/ui/badge";
-import Button from "@/components/ui/button";
+import Badge from "@/components/legacy/badge";
+import Button from "@/components/legacy/button";
 import { ApiError, browserApi } from "@/lib/api";
 import type { Game } from "@/types/api";
 
