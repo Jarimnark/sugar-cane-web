@@ -19,7 +19,8 @@ type ToastFn = (message: string, options?: ToastOptions) => void;
 
 const ToastContext = createContext<ToastFn>(() => {});
 
-const TOAST_MS = 4000;
+/** How long a toast (and its Undo) stays up. */
+export const TOAST_MS = 4000;
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<ToastItem[]>([]);

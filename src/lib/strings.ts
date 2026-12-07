@@ -116,9 +116,23 @@ export const t = {
     with: (provider: string) => `Continue with ${provider}`,
   },
 
+  game: {
+    by: "โดย",
+    details: "รายละเอียด",
+    media: "Screenshot และ Video",
+    video: "Video",
+    yourGame: "นี่คือเกมของคุณ ทุกคนเห็นหน้านี้แบบเดียวกับที่คุณเห็น",
+    tag: "Tag",
+    playBar: "Play",
+  },
+
   comment: {
     heading: "ความคิดเห็น",
-    placeholder: "เขียนความคิดเห็น",
+    placeholder: "เล่นแล้วเป็นยังไงบ้าง เล่าให้นักพัฒนาฟังหน่อย",
+    label: "ความคิดเห็น",
+    newest: "Newest",
+    top: "Top",
+    you: "คุณ",
     anonymous: "Anonymous",
     anonymousHint: "ไม่โชว์ชื่อและรูปของคุณในความคิดเห็นนี้",
     guestNote: "Login เพื่อใช้ชื่อของคุณ",

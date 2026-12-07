@@ -44,6 +44,11 @@ export interface Game {
   visit_count: number;
   badge?: string;
   created_at: string;
+  updated_at?: string;
+  /** Game page only: display name for `players`. */
+  players_label?: string;
+  /** Game page only: the developer's public profile. */
+  owner?: { id: string; display_name: string; photo_url?: string };
   /** Only sent to a logged-in viewer. */
   liked?: boolean;
   saved?: boolean;

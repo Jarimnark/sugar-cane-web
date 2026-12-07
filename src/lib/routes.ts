@@ -1,7 +1,8 @@
 import type { Game } from "@/types/api";
 
+/** Game pages use the slug (D34); the API also accepts the id, so old links keep working. */
 export function gameHref(game: Pick<Game, "id" | "slug">): string {
-  return `/games/${game.id}`;
+  return `/games/${encodeURIComponent(game.slug || game.id)}`;
 }
 
 export function editGameHref(id: string): string {
@@ -57,6 +58,17 @@ export function browseHref(params: BrowseParams = {}): string {
   return qs ? `/browse?${qs}` : "/browse";
 }
 
+/** Developer-entered links are only followed when they are plain http(s) URLs (no javascript: etc.). */
+export function isHttpUrl(url: string | undefined | null): url is string {
+  if (!url) return false;
+  try {
+    const { protocol } = new URL(url);
+    return protocol === "https:" || protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
 export type Platform = "web" | "android" | "ios";
 
 /** Every platform the game can be played on, in the Play set's order: Web, Android, iOS. */
@@ -66,5 +78,5 @@ export function playLinks(game: Pick<Game, "link_web" | "link_android" | "link_i
     ["android", game.link_android],
     ["ios", game.link_ios],
   ];
-  return all.filter((e): e is [Platform, string] => Boolean(e[1])).map(([platform, href]) => ({ platform, href }));
+  return all.filter((e): e is [Platform, string] => isHttpUrl(e[1])).map(([platform, href]) => ({ platform, href }));
 }
