@@ -9,7 +9,7 @@ import { GameRow } from "@/components/ui/game-row";
 import { Icon } from "@/components/ui/icon";
 import { Menu, type MenuItem } from "@/components/ui/menu";
 import { Tabs } from "@/components/ui/tabs";
-import { TOAST_MS, useToast } from "@/components/ui/toast";
+import { usePendingActions, useToast } from "@/components/ui/toast";
 import { ApiError, browserApi } from "@/lib/api";
 import { isPublished } from "@/lib/catalog";
 import { compact, relTime } from "@/lib/format";
@@ -21,6 +21,7 @@ type Tab = "all" | "published" | "draft";
 
 export function MyGamesView({ initial }: { initial: MyGame[] }) {
   const toast = useToast();
+  const pending = usePendingActions();
   const router = useRouter();
   const [games, setGames] = useState(initial);
   const [tab, setTab] = useState<Tab>("all");
@@ -44,24 +45,24 @@ export function MyGamesView({ initial }: { initial: MyGame[] }) {
     }
   }
 
-  // Shown as Draft at once, sent when the Undo toast ends. Undo must not go through Publish:
-  // an older game missing a required field could never be published again.
+  // Shown as Draft at once, sent when the Undo toast ends (or at once if the person leaves the page).
+  // Undo must not go through Publish: an older game missing a required field could never be published again.
   function unpublish(game: MyGame) {
     setGames((cur) => cur.map((g) => (g.id === game.id ? { ...g, status: "drafted" } : g)));
     const restore = () => setGames((cur) => cur.map((g) => (g.id === game.id ? game : g)));
-    const timer = setTimeout(async () => {
+    pending.schedule(game.id, async (leaving) => {
       try {
-        const next = await browserApi.unpublishMyGame(game.id);
+        const next = await browserApi.unpublishMyGame(game.id, leaving);
         replace({ ...game, status: next.status, updated_at: next.updated_at });
       } catch (err) {
         restore();
         toast(errorMessage(err), { type: "error" });
       }
-    }, TOAST_MS);
+    });
     toast(t.toast.unpublished, {
       action: t.action.undo,
       onAction: () => {
-        clearTimeout(timer);
+        if (!pending.cancel(game.id)) return;
         restore();
         toast(t.toast.restored);
       },

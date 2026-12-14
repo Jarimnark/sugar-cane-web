@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useId, useRef, useState } from "react";
+import { useId, useState } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/field";
 import { Icon } from "@/components/ui/icon";
 import { Segmented } from "@/components/ui/tabs";
-import { TOAST_MS, useToast } from "@/components/ui/toast";
+import { usePendingActions, useToast } from "@/components/ui/toast";
 import { browserApi } from "@/lib/api";
 import { compact, fmtDate, relTime } from "@/lib/format";
 import { errorMessage, t } from "@/lib/strings";
@@ -38,8 +38,9 @@ export function Comments({ gameId, initial, isMember }: CommentsProps) {
   const [sort, setSort] = useState<CommentSort>("newest");
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(false);
-  // Deleted comments stay hidden here until the Undo window closes, then the API call goes out.
-  const pendingDelete = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+  // Deleted comments stay hidden until the Undo window closes, then the API call goes out
+  // (at once if the person leaves the page first).
+  const pendingDelete = usePendingActions();
 
   const askLogin = () =>
     toast(t.toast.loginToLike, { action: t.nav.login, onAction: () => router.push(`/login?next=${encodeURIComponent(pathname)}`) });
@@ -67,16 +68,14 @@ export function Comments({ gameId, initial, isMember }: CommentsProps) {
     const index = items.findIndex((x) => x.id === c.id);
     setItems((cur) => cur.filter((x) => x.id !== c.id));
     setCount((n) => n - 1);
-    const timer = setTimeout(async () => {
-      pendingDelete.current.delete(c.id);
+    pendingDelete.schedule(c.id, async (leaving) => {
       try {
-        await browserApi.deleteComment(c.id);
+        await browserApi.deleteComment(c.id, leaving);
       } catch (err) {
         undo();
         toast(errorMessage(err), { type: "error" });
       }
-    }, TOAST_MS);
-    pendingDelete.current.set(c.id, timer);
+    });
 
     function undo() {
       setItems((cur) => (cur.some((x) => x.id === c.id) ? cur : [...cur.slice(0, index), c, ...cur.slice(index)]));
@@ -85,10 +84,7 @@ export function Comments({ gameId, initial, isMember }: CommentsProps) {
     toast(t.toast.commentDeleted, {
       action: t.action.undo,
       onAction: () => {
-        const pending = pendingDelete.current.get(c.id);
-        if (!pending) return;
-        clearTimeout(pending);
-        pendingDelete.current.delete(c.id);
+        if (!pendingDelete.cancel(c.id)) return;
         undo();
         toast(t.toast.restored);
       },

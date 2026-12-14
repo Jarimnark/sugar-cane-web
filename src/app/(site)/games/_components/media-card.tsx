@@ -79,7 +79,7 @@ export function MediaCard({ values, errors, set }: MediaCardProps) {
 
   return (
     <FormCard title={t.gameForm.media} sub={t.gameForm.mediaSub}>
-      <Field label={t.gameForm.banner} required error={errors.banner ?? bannerError} hint={values.banner ? undefined : t.gameForm.dropHint}>
+      <Field label={t.gameForm.banner} required error={bannerError ?? errors.banner} hint={values.banner ? undefined : t.gameForm.dropHint}>
         {({ id, describedBy }) =>
           values.banner ? (
             <div className="hb-upload-filled" data-key="banner">

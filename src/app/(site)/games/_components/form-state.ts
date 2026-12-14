@@ -58,13 +58,19 @@ export function toValues(game: MyGame | undefined, description: string): FormVal
   };
 }
 
+function hasPublishableLink(v: FormValues): boolean {
+  const links = [v.linkWeb, v.linkAndroid, v.linkIos].map((l) => l.trim()).filter(Boolean);
+  return links.length > 0 && links.every(isHttps);
+}
+
 export function checkDone(v: FormValues): Record<PublishCheck, boolean> {
   return {
     pitch: v.pitch.trim() !== "",
     banner: v.banner !== "",
     genre: v.genreIds.length > 0,
     platform: v.platformIds.length > 0,
-    link: [v.linkWeb, v.linkAndroid, v.linkIos].some((l) => l.trim() !== ""),
+    // Ticked only when Publish would accept every link given (https only).
+    link: hasPublishableLink(v),
     play_style: v.playStyleIds.length > 0,
   };
 }

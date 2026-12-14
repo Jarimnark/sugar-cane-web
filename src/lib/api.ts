@@ -64,6 +64,8 @@ interface RequestOptions {
   cache?: RequestCache;
   next?: { revalidate?: number | false; tags?: string[] };
   signal?: AbortSignal;
+  /** Lets the request finish after the page is closed (sending a pending Undo action on leave). */
+  keepalive?: boolean;
 }
 
 function buildUrl(base: string, path: string, query?: RequestOptions["query"]) {
@@ -89,7 +91,7 @@ async function request<T>(
   options: RequestOptions,
   credentials: RequestCredentials | undefined,
 ) {
-  const { method = "GET", query, body, cookie, cache, next, signal } = options;
+  const { method = "GET", query, body, cookie, cache, next, signal, keepalive } = options;
   const url = buildUrl(baseUrl, path, query);
   const headers: Record<string, string> = {};
   if (body !== undefined) headers["Content-Type"] = "application/json";
@@ -103,6 +105,7 @@ async function request<T>(
     cache,
     next,
     signal,
+    keepalive,
   });
 
   if (!res.ok) {
@@ -238,7 +241,8 @@ export const browserApi = {
       body: payload,
     }),
   publishMyGame: (id: string) => browserRequest<MyGame>(`/me/game/${id}/publish`, { method: "POST" }),
-  unpublishMyGame: (id: string) => browserRequest<MyGame>(`/me/game/${id}/unpublish`, { method: "POST" }),
+  unpublishMyGame: (id: string, keepalive = false) =>
+    browserRequest<MyGame>(`/me/game/${id}/unpublish`, { method: "POST", keepalive }),
   deleteMyGame: (id: string) =>
     browserRequest<void>(`/me/game/${id}`, { method: "DELETE" }),
 
@@ -271,8 +275,8 @@ export const browserApi = {
       method: "POST",
       body: payload,
     }),
-  deleteComment: (commentId: string) =>
-    browserRequest<void>(`/comment/${commentId}`, { method: "DELETE" }),
+  deleteComment: (commentId: string, keepalive = false) =>
+    browserRequest<void>(`/comment/${commentId}`, { method: "DELETE", keepalive }),
   likeComment: (commentId: string) =>
     browserRequest<void>(`/comment/${commentId}/like`, { method: "PUT" }),
   unlikeComment: (commentId: string) =>
