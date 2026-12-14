@@ -31,7 +31,8 @@ export type FieldKey =
   | "video"
   | "genre"
   | "platform"
-  | "play_style";
+  | "play_style"
+  | "description";
 
 export type Errors = Partial<Record<FieldKey, string>>;
 
@@ -132,6 +133,7 @@ export function apiFieldKey(field: string): FieldKey | null {
     pitch: "pitch",
     banner: "banner",
     link: "link",
+    description: "description",
     link_web: "link_web",
     link_android: "link_android",
     link_ios: "link_ios",

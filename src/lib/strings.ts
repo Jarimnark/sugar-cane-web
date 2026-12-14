@@ -167,6 +167,17 @@ export const t = {
     developer: "Developer",
   },
 
+  editor: {
+    toolbar: "จัดรูปแบบ",
+    heading: "หัวข้อ",
+    bold: "ตัวหนา",
+    italic: "ตัวเอียง",
+    underline: "ขีดเส้นใต้",
+    list: "รายการ",
+    listOrdered: "รายการตัวเลข",
+    hint: "เลือกข้อความแล้วกดปุ่มด้านบนเพื่อจัดรูปแบบ",
+  },
+
   gameForm: {
     addTitle: "Add game",
     addSub: "Save draft ได้ตลอด กรอกครบเมื่อไหร่ค่อย Publish",
@@ -227,6 +238,7 @@ export const t = {
       play_style: "เลือก Play style อย่างน้อย 1 อัน",
       fileType: "ใช้ไฟล์ JPG, PNG หรือ WebP",
       fileSize: "ไฟล์ใหญ่เกิน 5MB",
+      description: "รายละเอียดยาวเกิน 5,000 ตัวอักษร",
       invalid: "ข้อมูลช่องนี้ไม่ถูกต้อง",
       missing: (n: number) => `ยังขาดอีก ${n} อย่าง ดูช่องที่เป็นสีแดง`,
     },

@@ -11,7 +11,7 @@ interface FieldProps {
   /** Shown at the end of the hint line, e.g. `${value.length}/160`. */
   counter?: string;
   /** Render prop so the control gets the ids it needs for labelling. */
-  children: (ids: { id: string; describedBy: string; invalid: boolean }) => ReactNode;
+  children: (ids: { id: string; labelId: string; describedBy: string; invalid: boolean }) => ReactNode;
   className?: string;
 }
 
@@ -23,14 +23,14 @@ export function Field({ label, required, optional, hint, error, counter, childre
   const invalid = Boolean(error);
   return (
     <div className={`hb-field${invalid ? " is-error" : ""}${className ? ` ${className}` : ""}`} data-field-error={invalid || undefined}>
-      <label className="hb-label" htmlFor={id}>
+      <label className="hb-label" htmlFor={id} id={`${id}-label`}>
         <span>
           {label}
           {required && <span className="req" aria-hidden="true">*</span>}
         </span>
         {optional && <span className="opt">{t.form.optional}</span>}
       </label>
-      {children({ id, describedBy: invalid ? errId : hintId, invalid })}
+      {children({ id, labelId: `${id}-label`, describedBy: invalid ? errId : hintId, invalid })}
       {(hint || counter) && (
         <div className="hb-hint" id={hintId}>
           <span>{hint}</span>

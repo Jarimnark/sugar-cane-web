@@ -15,7 +15,7 @@ Backend is a Go API (`sugar-cane-service`) served at `API_URL` / `NEXT_PUBLIC_AP
 | Linting | ESLint |
 | Formatting | Prettier |
 | Testing | Playwright (E2E) |
-| Content editor | None — game descriptions are plain text (decision D37) |
+| Content editor | Tiptap rich text for game descriptions (`src/components/ui/rich-text.tsx`, decision D39); the API cleans HTML on save |
 
 ## Git workflow
 

@@ -4,7 +4,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
-import { Field, Input, Textarea } from "@/components/ui/field";
+import { RichText } from "@/components/ui/rich-text";
+import { Field, Input } from "@/components/ui/field";
 import { GameCardPreview } from "@/components/ui/game-card";
 import { Icon } from "@/components/ui/icon";
 import { PageHead } from "@/components/ui/section";
@@ -49,6 +50,7 @@ export function GameForm({ options, game: initialGame, description = "", devName
   const [values, setValues] = useState<FormValues>(() => toValues(initialGame, description));
   const [saved, setSaved] = useState(values);
   const [errors, setErrors] = useState<Errors>({});
+  const [descChars, setDescChars] = useState(0);
   const [busy, setBusy] = useState<Busy>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const scrollToError = useRef(false);
@@ -84,7 +86,7 @@ export function GameForm({ options, game: initialGame, description = "", devName
     const first = document.querySelector<HTMLElement>(".hb-formpage__main [data-field-error], .hb-formpage__main .hb-field.is-error");
     if (!first) return;
     first.scrollIntoView({ behavior: "smooth", block: "center" });
-    first.querySelector<HTMLElement>("input, textarea, button")?.focus({ preventScroll: true });
+    (first.querySelector<HTMLElement>("[contenteditable='true']") ?? first.querySelector<HTMLElement>("input, textarea, button"))?.focus({ preventScroll: true });
   }, [errors]);
 
   function showErrors(next: Errors) {
@@ -213,15 +215,23 @@ export function GameForm({ options, game: initialGame, description = "", devName
           <FormCard title={t.gameForm.info}>
             {field("name", t.gameForm.name, MAX_NAME_CHARS)}
             {field("pitch", t.gameForm.pitch, MAX_PITCH_CHARS, { placeholder: t.gameForm.pitchPlaceholder, hint: t.gameForm.pitchHint })}
-            <Field label={t.gameForm.description} optional counter={`${values.description.length}/${MAX_DESCRIPTION_CHARS}`}>
-              {({ id, describedBy }) => (
-                <Textarea
-                  id={id}
-                  aria-describedby={describedBy}
+            <Field
+              label={t.gameForm.description}
+              optional
+              hint={t.editor.hint}
+              error={errors.description}
+              counter={`${descChars.toLocaleString("th-TH")}/${MAX_DESCRIPTION_CHARS.toLocaleString("th-TH")}`}
+            >
+              {({ labelId, describedBy, invalid }) => (
+                <RichText
                   value={values.description}
-                  maxLength={MAX_DESCRIPTION_CHARS}
+                  labelId={labelId}
+                  describedBy={describedBy}
+                  invalid={invalid}
+                  maxChars={MAX_DESCRIPTION_CHARS}
                   placeholder={t.gameForm.descriptionPlaceholder}
-                  onChange={(e) => set("description", e.target.value)}
+                  onChange={(html) => set("description", html)}
+                  onChars={setDescChars}
                 />
               )}
             </Field>

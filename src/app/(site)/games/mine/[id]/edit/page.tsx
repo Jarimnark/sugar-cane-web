@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import { ApiError, serverApi } from "@/lib/api";
-import { descriptionText } from "@/lib/description";
+import { descriptionHtml } from "@/lib/description";
 import { t } from "@/lib/strings";
 import { GameForm } from "../../../_components/game-form";
 
@@ -29,5 +29,5 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function EditGamePage({ params }: Props) {
   const { id } = await params;
   const [game, options] = await Promise.all([loadGame(id), serverApi.getMasterOptions()]);
-  return <GameForm options={options} game={game} description={descriptionText(game.description)} devName={game.dev ?? ""} />;
+  return <GameForm options={options} game={game} description={game.description ? descriptionHtml(game.description) : ""} devName={game.dev ?? ""} />;
 }

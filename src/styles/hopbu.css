@@ -86,7 +86,23 @@
 .hb-hint { display: flex; justify-content: space-between; gap: var(--space-2); font-size: var(--text-caption); line-height: 1.5; color: var(--color-muted); }
 .hb-error { display: none; align-items: center; gap: 6px; font-size: var(--text-caption); line-height: 1.5; color: var(--color-danger); }
 .hb-error .ic { width: 16px; height: 16px; }
-.hb-field.is-error .hb-input, .hb-field.is-error .hb-textarea { border-color: var(--color-danger); }
+.hb-field.is-error .hb-input, .hb-field.is-error .hb-textarea, .hb-field.is-error .hb-editor { border-color: var(--color-danger); }
+/* Rich text (game description): toolbar + editable area. Output is limited to what .hb-prose shows:
+   heading, paragraph, bold, italic, underline, bulleted and numbered lists. */
+.hb-editor { border: 1px solid var(--color-line-strong); border-radius: var(--radius-sm); background: var(--color-surface); transition: border-color var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out); min-width: 0; }
+.hb-editor:hover { border-color: var(--color-muted); }
+.hb-editor:focus-within { border-color: var(--color-focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-focus) 28%, transparent); }
+.hb-editor__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 4px; border-bottom: 1px solid var(--color-line); }
+.hb-editor__bar .sep { width: 1px; height: 20px; margin: 0 4px; background: var(--color-line); }
+.hb-editor__btn { width: 36px; height: 36px; display: inline-grid; place-items: center; border: 0; border-radius: var(--radius-xs); background: transparent; color: var(--color-text-2); cursor: pointer; }
+.hb-editor__btn .ic { width: 18px; height: 18px; }
+.hb-editor__btn:hover { background: var(--color-sunk); color: var(--color-text); }
+.hb-editor__btn[aria-pressed="true"] { background: var(--color-text); color: var(--color-bg); }
+.hb-editor__btn:focus-visible { outline: 3px solid var(--color-focus); outline-offset: -1px; }
+.hb-editor__area { min-height: 160px; max-height: 480px; overflow-y: auto; padding: 10px 14px; font: 400 var(--text-body)/var(--lh-body) var(--font-body); color: var(--color-text); max-width: none; }
+.hb-editor__area:focus { outline: none; }
+.hb-editor__area > :first-child { margin-top: 0; }
+.hb-editor__area p.is-empty:first-child::before { content: attr(data-placeholder); float: left; height: 0; color: var(--color-muted); pointer-events: none; }
 .hb-field.is-error .hb-error { display: flex; }
 .hb-field.is-error .hb-hint > span:first-child { display: none; }
 
@@ -551,6 +567,10 @@ fieldset.hb-fieldset legend { padding: 0; margin-bottom: 4px; }
 .hb-prose ol { list-style: decimal; }
 .hb-prose li { line-height: var(--lh-body); margin-bottom: var(--space-1); }
 .hb-prose strong { font-weight: 600; color: var(--color-text); }
+.hb-prose em { font-style: italic; }
+.hb-prose u { text-decoration: underline; text-underline-offset: 3px; }
+.hb-prose h3 { font: 500 1.125rem/1.4 var(--font-display); color: var(--color-text); margin: var(--space-4) 0 var(--space-2); }
+.hb-prose p:empty { min-height: 1em; }
 .hb-gpage__related { grid-area: related; container-type: inline-size; min-width: 0; }
 @container app (min-width: 1024px) {
   .hb-gpage { grid-template-columns: minmax(0, 1fr) 360px; grid-template-areas: "media side" "body side" "related related"; gap: var(--space-10) var(--space-10); }
