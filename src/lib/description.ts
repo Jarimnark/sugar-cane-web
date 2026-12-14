@@ -19,16 +19,30 @@ function legacyBlocksText(raw: string): string | null {
   }
 }
 
-/** Rich-text descriptions are sanitised; older plain-text and block-format ones become paragraphs. */
+/**
+ * Only the old rich-text editor saved HTML, and its output always opened with one of these blocks.
+ * Anything else is plain text from the textarea, where "<3" or "a<b และ c>d" are words, not tags.
+ */
+function isLegacyHtml(raw: string): boolean {
+  return /^<(p|h[1-6]|ul|ol|blockquote)[\s>]/i.test(raw.trimStart());
+}
+
+function escapeHtml(text: string): string {
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function cleanLegacyHtml(raw: string): string {
+  return sanitizeHtml(raw, { allowedTags: ALLOWED_TAGS, allowedAttributes: {} });
+}
+
+/** Old rich-text descriptions are sanitised; plain-text and block-format ones become escaped paragraphs. */
 export function descriptionHtml(raw: string): string {
-  if (raw.trimStart().startsWith("<")) {
-    return sanitizeHtml(raw, { allowedTags: ALLOWED_TAGS, allowedAttributes: {} });
-  }
+  if (isLegacyHtml(raw)) return cleanLegacyHtml(raw);
   return (legacyBlocksText(raw) ?? raw)
-    .split(/\n{2,}/)
+    .split(/\n\s*\n/)
     .map((p) => p.trim())
     .filter(Boolean)
-    .map((p) => `<p>${sanitizeHtml(p, { allowedTags: [], allowedAttributes: {} }).replace(/\n/g, "<br>")}</p>`)
+    .map((p) => `<p>${escapeHtml(p).replace(/\n/g, "<br>")}</p>`)
     .join("");
 }
 
@@ -53,10 +67,11 @@ export function descriptionText(raw: string | undefined | null): string {
     const legacy = legacyBlocksText(s);
     if (legacy !== null) return legacy;
   }
-  if (!/<[a-z][\s\S]*>/i.test(s)) return s;
-  return s
+  if (!isLegacyHtml(s)) return s;
+  return cleanLegacyHtml(s)
     .replace(/<br\s*\/?>/gi, "\n")
-    .replace(/<\/(p|h[1-6]|li|blockquote|div)>/gi, "\n\n")
+    .replace(/<\/li>/gi, "\n")
+    .replace(/<\/(p|h[1-6]|ul|ol|blockquote)>/gi, "\n\n")
     .replace(/<li[^>]*>/gi, "• ")
     .replace(/<[^>]+>/g, "")
     .replace(/&nbsp;/g, " ")
