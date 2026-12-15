@@ -6,7 +6,7 @@ import { Badge } from "./badge";
 
 interface HeroProps {
   game: Pick<Game, "name" | "pitch" | "banner" | "dev">;
-  /** The game page: art and title open it, like game cards (D35). Play opens the game itself. */
+  /** The game page. The title link is stretched over the whole hero (D35); Play, Like and Save stay on top. */
   href: string;
   label: string;
   meta?: ReactNode;
@@ -19,10 +19,9 @@ interface HeroProps {
 export function Hero({ game, href, label, meta, play, reactions }: HeroProps) {
   return (
     <article className="hb-hero">
-      {/* Mouse/touch shortcut only; the title link is the single tab stop. */}
-      <Link href={href} className="hb-hero__art" tabIndex={-1} aria-hidden="true">
+      <div className="hb-hero__art">
         <Art src={game.banner} name={game.name} eager />
-      </Link>
+      </div>
       <div className="hb-hero__body">
         <Badge>{label}</Badge>
         <h2 className="hb-hero__title">
