@@ -51,6 +51,7 @@ export default async function HomePage() {
       <h1 className="sr-only">Hopbu</h1>
       <Hero
         game={hero}
+        href={gameHref(hero)}
         label={t.rank.trending}
         meta={hero.genres?.[0] && <span>{hero.genres[0].name}</span>}
         play={
