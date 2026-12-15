@@ -551,6 +551,12 @@ fieldset.hb-fieldset legend { padding: 0; margin-bottom: 4px; }
 .hb-prose ol { list-style: decimal; }
 .hb-prose li { line-height: var(--lh-body); margin-bottom: var(--space-1); }
 .hb-prose strong { font-weight: 600; color: var(--color-text); }
+.hb-prose em { font-style: italic; }
+.hb-prose u { text-decoration: underline; text-underline-offset: 2px; }
+.hb-prose .hb-tc-success, .hb-prose .hb-tc-success strong { color: var(--color-success); }
+.hb-prose .hb-tc-accent, .hb-prose .hb-tc-accent strong { color: var(--color-play); }
+.hb-prose .hb-tc-danger, .hb-prose .hb-tc-danger strong { color: var(--color-danger); }
+.hb-prose .hb-tc-warning, .hb-prose .hb-tc-warning strong { color: var(--color-warning); }
 .hb-gpage__related { grid-area: related; container-type: inline-size; min-width: 0; }
 @container app (min-width: 1024px) {
   .hb-gpage { grid-template-columns: minmax(0, 1fr) 360px; grid-template-areas: "media side" "body side" "related related"; gap: var(--space-10) var(--space-10); }

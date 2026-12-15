@@ -1,6 +1,22 @@
 import sanitizeHtml from "sanitize-html";
 
-const ALLOWED_TAGS = ["h2", "p", "ul", "ol", "li", "strong", "u", "br"];
+const ALLOWED_TAGS = ["h2", "p", "ul", "ol", "li", "strong", "em", "u", "span", "br"];
+
+/**
+ * Text colors an HTML description may use (the old Mesa palette), each mapped to a
+ * design-system color class so it stays readable in light and dark. Any other color is dropped.
+ */
+const TEXT_COLOR_CLASS: Record<string, string> = {
+  "#307c70": "hb-tc-success",
+  "#b0654e": "hb-tc-accent",
+  "#9a4e39": "hb-tc-danger",
+  "#7a5a1e": "hb-tc-warning",
+};
+
+function colorClass(style: string | undefined): string | undefined {
+  const m = /(?:^|;)\s*color\s*:\s*(#[0-9a-f]{6})\s*(?:;|$)/i.exec(style ?? "");
+  return m ? TEXT_COLOR_CLASS[m[1].toLowerCase()] : undefined;
+}
 
 type LegacyBlocks = { blocks?: { children?: { text?: string }[] }[] };
 
@@ -32,7 +48,18 @@ function escapeHtml(text: string): string {
 }
 
 function cleanLegacyHtml(raw: string): string {
-  return sanitizeHtml(raw, { allowedTags: ALLOWED_TAGS, allowedAttributes: {} });
+  return sanitizeHtml(raw, {
+    allowedTags: ALLOWED_TAGS,
+    allowedAttributes: { span: ["class"] },
+    allowedClasses: { span: Object.values(TEXT_COLOR_CLASS) },
+    transformTags: {
+      span: (tagName, attribs) => {
+        const cls = colorClass(attribs.style);
+        const out: Record<string, string> = cls ? { class: cls } : {};
+        return { tagName, attribs: out };
+      },
+    },
+  });
 }
 
 /** Old rich-text descriptions are sanitised; plain-text and block-format ones become escaped paragraphs. */
