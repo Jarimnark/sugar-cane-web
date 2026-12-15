@@ -1,7 +1,26 @@
 import sanitizeHtml from "sanitize-html";
 
-/** Same list as the API (internal/richtext): what the editor makes and .hb-prose shows. */
-const ALLOWED_TAGS = ["h2", "h3", "p", "br", "ul", "ol", "li", "strong", "b", "em", "i", "u"];
+/**
+ * What the editor makes and .hb-prose shows; the API (internal/richtext) keeps the same tags.
+ * `span` only for the old Mesa text colours below, which older descriptions still carry.
+ */
+const ALLOWED_TAGS = ["h2", "h3", "p", "br", "ul", "ol", "li", "strong", "b", "em", "i", "u", "span"];
+
+/**
+ * Text colors an HTML description may use (the old Mesa palette), each mapped to a
+ * design-system color class so it stays readable in light and dark. Any other color is dropped.
+ */
+const TEXT_COLOR_CLASS: Record<string, string> = {
+  "#307c70": "hb-tc-success",
+  "#b0654e": "hb-tc-accent",
+  "#9a4e39": "hb-tc-danger",
+  "#7a5a1e": "hb-tc-warning",
+};
+
+function colorClass(style: string | undefined): string | undefined {
+  const m = /(?:^|;)\s*color\s*:\s*(#[0-9a-f]{6})\s*(?:;|$)/i.exec(style ?? "");
+  return m ? TEXT_COLOR_CLASS[m[1].toLowerCase()] : undefined;
+}
 
 type LegacyBlocks = { blocks?: { children?: { text?: string }[] }[] };
 
@@ -33,7 +52,18 @@ function escapeHtml(text: string): string {
 }
 
 function cleanHtml(raw: string): string {
-  return sanitizeHtml(raw, { allowedTags: ALLOWED_TAGS, allowedAttributes: {} });
+  return sanitizeHtml(raw, {
+    allowedTags: ALLOWED_TAGS,
+    allowedAttributes: { span: ["class"] },
+    allowedClasses: { span: Object.values(TEXT_COLOR_CLASS) },
+    transformTags: {
+      span: (tagName, attribs) => {
+        const cls = colorClass(attribs.style);
+        const out: Record<string, string> = cls ? { class: cls } : {};
+        return { tagName, attribs: out };
+      },
+    },
+  });
 }
 
 /**

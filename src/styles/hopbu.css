@@ -579,6 +579,12 @@ a.hb-hero__art:hover > img { transform: scale(1.03); }
 .hb-prose u { text-decoration: underline; text-underline-offset: 3px; }
 .hb-prose h3 { font: 500 1.125rem/1.4 var(--font-display); color: var(--color-text); margin: var(--space-4) 0 var(--space-2); }
 .hb-prose p:empty { min-height: 1em; }
+/* Legacy text colours from the old editor (the Mesa palette), mapped by the web app to tokens so
+   they stay readable in dark mode. Shown only; the new editor has no colour tool and saving drops them. */
+.hb-prose .hb-tc-success, .hb-prose .hb-tc-success strong { color: var(--color-success); }
+.hb-prose .hb-tc-accent, .hb-prose .hb-tc-accent strong { color: var(--color-play); }
+.hb-prose .hb-tc-danger, .hb-prose .hb-tc-danger strong { color: var(--color-danger); }
+.hb-prose .hb-tc-warning, .hb-prose .hb-tc-warning strong { color: var(--color-warning); }
 .hb-gpage__related { grid-area: related; container-type: inline-size; min-width: 0; }
 @container app (min-width: 1024px) {
   .hb-gpage { grid-template-columns: minmax(0, 1fr) 360px; grid-template-areas: "media side" "body side" "related related"; gap: var(--space-10) var(--space-10); }
