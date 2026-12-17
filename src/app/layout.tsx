@@ -34,7 +34,7 @@ const roboto = Roboto({
 
 export const metadata: Metadata = {
   title: { default: "Hopbu", template: "%s | Hopbu" },
-  description: "ที่รวมเกมจากนักพัฒนาอินดี้ไทย เล่นได้ทันที กด Like และ Save เกมที่ชอบไว้ใน My list",
+  description: "ไม่รู้จะเล่นอะไร? Hopbu จัดให้ !",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
