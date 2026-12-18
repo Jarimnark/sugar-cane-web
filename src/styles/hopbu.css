@@ -426,7 +426,7 @@ fieldset.hb-fieldset legend { padding: 0; margin-bottom: 4px; }
 @container app (min-width: 1024px) { .hb-main { padding: var(--space-8) 0 var(--space-20); } }
 .hb-footer { border-top: 1px solid var(--color-line); padding: var(--space-6) 0 var(--space-8); color: var(--color-muted); font-size: var(--text-caption); line-height: 1.6; }
 .hb-footer .hb-wrap { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); justify-content: space-between; align-items: center; }
-.hb-footer nav { display: flex; gap: var(--space-5); }
+.hb-footer nav { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }
 .hb-footer a { color: var(--color-text-2); text-decoration: none; }
 .hb-footer a:hover { color: var(--color-text); text-decoration: underline; }
 .hb-footer b { font: 600 1rem/1 var(--font-display); color: var(--color-text); margin-right: var(--space-2); }
@@ -603,6 +603,7 @@ fieldset.hb-fieldset legend { padding: 0; margin-bottom: 4px; }
 .hb-card { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-lg); padding: var(--space-5); display: grid; gap: var(--space-5); min-width: 0; }
 .hb-app .hb-card h2 { font: 500 1.25rem/1.4 var(--font-display); }
 .hb-card__head p { color: var(--color-muted); font-size: var(--text-body-sm); margin-top: 2px; }
+.hb-card__head a { color: var(--color-text-2); text-decoration: underline; text-underline-offset: 3px; }
 .hb-formpage__aside { display: grid; gap: var(--space-5); align-content: start; }
 .hb-checklist { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); font-size: var(--text-body-sm); }
 .hb-checklist li { display: flex; align-items: center; gap: var(--space-2); color: var(--color-text-2); }
@@ -649,11 +650,36 @@ fieldset.hb-fieldset legend { padding: 0; margin-bottom: 4px; }
   .hb-settings__nav a[aria-current="true"] { background: var(--color-brand-tint); color: var(--color-text); }
 }
 
+
+/* Content pages (About, Contact, Privacy, Terms): page head, then one reading column */
+.hb-doc { display: grid; gap: var(--space-8); max-width: 720px; }
+.hb-doc .hb-prose { max-width: none; }
+.hb-doc :is(h2, .hb-card)[id] { scroll-margin-top: 88px; }
+.hb-doc__date { color: var(--color-muted); font-size: var(--text-caption); }
+.hb-prose a { color: var(--color-text); text-decoration: underline; text-underline-offset: 3px; }
+.hb-prose a:hover { color: var(--color-play); }
+
+/* Two cards side by side on wide screens (end of Home: developers + feedback) */
+.hb-pair { display: grid; gap: var(--space-5); }
+@container app (min-width: 1024px) { .hb-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+/* A form inside a card keeps the card's gap between its fields */
+.hb-card > form { display: contents; }
+.hb-card__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.hb-card__actions .hb-hint { flex: 1; min-width: 12ch; }
+.hb-card__done { display: flex; gap: var(--space-3); align-items: flex-start; color: var(--color-success); font-size: var(--text-body-sm); line-height: var(--lh-body-sm); }
+.hb-card__done p { color: var(--color-text-2); }
+
+/* One quiet line under the game facts: how the developer can change or remove the listing */
+.hb-note { font-size: var(--text-caption); line-height: 1.5; color: var(--color-muted); }
+.hb-note a { color: var(--color-text-2); text-decoration: underline; text-underline-offset: 3px; }
+.hb-note a:hover { color: var(--color-text); }
+
 /* Login */
 .hb-login { max-width: 400px; margin: var(--space-6) auto 0; display: grid; gap: var(--space-5); text-align: center; }
 @container app (min-width: 1024px) { .hb-login { margin-top: var(--space-16); } }
 .hb-app .hb-login h1 { font: 500 var(--text-h1)/var(--lh-h1) var(--font-display); }
 .hb-login > p { color: var(--color-text-2); }
+.hb-login small a { color: var(--color-text-2); text-decoration: underline; text-underline-offset: 3px; }
 .hb-login__providers { display: grid; gap: var(--space-3); text-align: left; }
 /* Provider buttons follow each brand's own button: colours, logo and wording are theirs, not Hopbu's.
    Same size for all three; logo left, label centred. */

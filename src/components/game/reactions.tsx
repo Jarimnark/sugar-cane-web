@@ -4,6 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { LikePill, SavePill } from "@/components/ui/toggle-pill";
 import { useToast } from "@/components/ui/toast";
+import { track } from "@/lib/analytics";
 import { browserApi } from "@/lib/api";
 import { errorMessage, t } from "@/lib/strings";
 
@@ -16,7 +17,12 @@ export interface ReactionState {
 }
 
 /** Like and Save with optimistic updates; a failed request rolls back and explains why. */
-export function useReactions({ gameId, likeCount, liked, saved }: ReactionState) {
+export function useReactions({
+  gameId,
+  likeCount,
+  liked,
+  saved,
+}: ReactionState) {
   const router = useRouter();
   const pathname = usePathname();
   const toast = useToast();
@@ -29,7 +35,8 @@ export function useReactions({ gameId, likeCount, liked, saved }: ReactionState)
   function askLogin() {
     toast(t.toast.loginToLike, {
       action: t.nav.login,
-      onAction: () => router.push(`/login?next=${encodeURIComponent(pathname)}`),
+      onAction: () =>
+        router.push(`/login?next=${encodeURIComponent(pathname)}`),
     });
   }
 
@@ -41,7 +48,10 @@ export function useReactions({ gameId, likeCount, liked, saved }: ReactionState)
     setLiked(next);
     setCount((c) => Math.max(0, c + (next ? 1 : -1)));
     try {
-      await (next ? browserApi.likeGame(gameId) : browserApi.unlikeGame(gameId));
+      await (next
+        ? browserApi.likeGame(gameId)
+        : browserApi.unlikeGame(gameId));
+      if (next) track("like");
     } catch (err) {
       setLiked(!next);
       setCount((c) => Math.max(0, c + (next ? -1 : 1)));
@@ -58,8 +68,13 @@ export function useReactions({ gameId, likeCount, liked, saved }: ReactionState)
     setBusy(true);
     setSaved(next);
     try {
-      await (next ? browserApi.addToMyList(gameId) : browserApi.removeFromMyList(gameId));
-      if (next) toast(t.toast.savedToList);
+      await (next
+        ? browserApi.addToMyList(gameId)
+        : browserApi.removeFromMyList(gameId));
+      if (next) {
+        track("save");
+        toast(t.toast.savedToList);
+      }
     } catch (err) {
       setSaved(!next);
       toast(errorMessage(err), { type: "error" });

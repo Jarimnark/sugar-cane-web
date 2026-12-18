@@ -21,6 +21,44 @@ export const t = {
     back: "ย้อนกลับ",
     search: "ค้นหาเกม",
     menu: "เมนูบัญชี",
+    about: "About",
+    contact: "Contact",
+    privacy: "Privacy",
+    terms: "Terms",
+  },
+
+  site: {
+    description: "ไม่รู้จะเล่นอะไร? Hopbu จัดให้ !",
+    updated: (date: string) => `อัปเดตล่าสุด ${date}`,
+  },
+
+  feedback: {
+    title: "Hopbu ควรแก้หรือเพิ่มอะไร?",
+    sub: "บอกเราสั้น ๆ ได้เลย ทีมอ่านทุกข้อความ",
+    label: "ข้อความ",
+    placeholder: "เช่น อยากให้มีหมวดเกมเล่นสองคน",
+    noLogin: "ไม่ต้อง Login",
+    send: "Send",
+    done: "ส่งแล้ว ขอบคุณที่ช่วยบอก",
+    sendMore: "ส่งอีกข้อความ",
+    max: 1000,
+    errEmpty: "เขียนข้อความก่อนกด Send",
+  },
+
+  developers: {
+    title: "เป็นนักพัฒนาเกม?",
+    sub: "เอาเกมของคุณมาลง Hopbu ได้ฟรี ใส่ Link แล้วคนกด Play ได้ทันที",
+    request: "ขอแก้ไขหรือลบเกม",
+    formTitle: "สำหรับนักพัฒนา",
+    formSub:
+      "อยากแก้ข้อมูลหรือเอาเกมออกจาก Hopbu บอกชื่อเกมกับสิ่งที่อยากให้เปลี่ยน แล้วทิ้งช่องทางติดต่อไว้ ถ้าคุณลงเกมเองอยู่แล้ว แก้ได้เลยใน",
+    message: "เกมไหน และอยากให้เปลี่ยนอะไร",
+    contact: "ช่องทางติดต่อกลับ",
+    contactPlaceholder: "อีเมล หรือ Link Facebook",
+    errContact: "ใส่ช่องทางติดต่อ ทีมจะได้ตอบกลับได้",
+    done: "ส่งแล้ว ทีมจะติดต่อกลับทางช่องทางที่ให้ไว้",
+    claim: "เป็นผู้พัฒนาเกมนี้?",
+    claimLink: "ขอแก้ไขหรือลบ",
   },
 
   action: {
@@ -132,7 +170,12 @@ export const t = {
     tag: (tag: string) => `Tag: ${tag}`,
     remove: (name: string) => `เอา ${name} ออก`,
     showResults: (n: number) => `ดู ${n.toLocaleString("th-TH")} เกม`,
-    group: { genre: "Genre", platform: "Platform", style: "Play style", players: "Players" },
+    group: {
+      genre: "Genre",
+      platform: "Platform",
+      style: "Play style",
+      players: "Players",
+    },
     emptyBody: "ลองเอาบาง Filter ออก หรือ Clear filters",
     emptySearchBody: "ลองพิมพ์ชื่อสั้นลง หรือ Clear filters",
   },
@@ -141,6 +184,8 @@ export const t = {
     title: "Login",
     body: "Login เพื่อกด Like, Save เกมไว้ใน My list และ Post ความคิดเห็น",
     firstTime: "Login ครั้งแรก เราจะสร้างบัญชีให้เลย ไม่ต้องตั้งรหัสผ่าน",
+    agree: "การ Login ถือว่าคุณยอมรับ",
+    and: "และ",
     with: (provider: string) => `Continue with ${provider}`,
   },
 

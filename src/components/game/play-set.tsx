@@ -2,6 +2,7 @@
 
 import type { IconName } from "@/components/ui/icon";
 import { Icon } from "@/components/ui/icon";
+import { track } from "@/lib/analytics";
 import { browserApi } from "@/lib/api";
 import { type Platform, playLinks } from "@/lib/routes";
 import { t } from "@/lib/strings";
@@ -37,7 +38,10 @@ export function PlaySet({ game, size = "md", iconsOnly }: PlaySetProps) {
             rel="noopener noreferrer"
             className={`hb-btn hb-btn--play${size === "lg" ? " hb-btn--lg" : ""}`}
             aria-label={icons ? label : undefined}
-            onClick={() => void browserApi.trackGameEvent(game.id, "play").catch(() => {})}
+            onClick={() => {
+              track("play", { platform });
+              void browserApi.trackGameEvent(game.id, "play").catch(() => {});
+            }}
           >
             <Icon name={icon} />
             {!icons && label}

@@ -7,6 +7,7 @@ import type {
   CreateCommentPayload,
   CreateGamePayload,
   CreateProfilePayload,
+  FeedbackPayload,
   Game,
   GameComment,
   GameEventType,
@@ -49,7 +50,9 @@ function parseErrorBody(body: unknown): { code?: string; fields?: string[] } {
     const json = JSON.parse(body) as { code?: unknown; fields?: unknown };
     return {
       code: typeof json.code === "string" ? json.code : undefined,
-      fields: Array.isArray(json.fields) ? json.fields.filter((f): f is string => typeof f === "string") : undefined,
+      fields: Array.isArray(json.fields)
+        ? json.fields.filter((f): f is string => typeof f === "string")
+        : undefined,
     };
   } catch {
     return {};
@@ -91,7 +94,16 @@ async function request<T>(
   options: RequestOptions,
   credentials: RequestCredentials | undefined,
 ) {
-  const { method = "GET", query, body, cookie, cache, next, signal, keepalive } = options;
+  const {
+    method = "GET",
+    query,
+    body,
+    cookie,
+    cache,
+    next,
+    signal,
+    keepalive,
+  } = options;
   const url = buildUrl(baseUrl, path, query);
   const headers: Record<string, string> = {};
   if (body !== undefined) headers["Content-Type"] = "application/json";
@@ -110,7 +122,11 @@ async function request<T>(
 
   if (!res.ok) {
     const text = await res.text().catch(() => "");
-    throw new ApiError(res.status, text || `${method} ${path} failed with ${res.status}`, text);
+    throw new ApiError(
+      res.status,
+      text || `${method} ${path} failed with ${res.status}`,
+      text,
+    );
   }
 
   if (res.status === 204) return undefined as T;
@@ -150,16 +166,23 @@ export const serverApi = {
   getSession: () => serverRequest<User>("/auth/me"),
   getHome: () => serverRequest<HomeResponse>("/home"),
   getMasterOptions: () => serverRequest<MasterOption>("/master-option"),
-  getDeveloper: (id: string) => serverRequest<DeveloperProfile>(`/user/${encodeURIComponent(id)}`),
-  getCategoryDetail: () => serverRequest<CategoryDetailResponse>("/category-detail"),
+  getDeveloper: (id: string) =>
+    serverRequest<DeveloperProfile>(`/user/${encodeURIComponent(id)}`),
+  getCategoryDetail: () =>
+    serverRequest<CategoryDetailResponse>("/category-detail"),
   listGames: (filter: GameListFilter) =>
-    serverRequest<GameListResponse>("/game/list", { method: "POST", body: filter }),
+    serverRequest<GameListResponse>("/game/list", {
+      method: "POST",
+      body: filter,
+    }),
   suggestGames: (q: string, signal?: AbortSignal) =>
     serverRequest<SuggestResponse>("/game/suggest", { query: { q }, signal }),
   getGame: (id: string) => serverRequest<Game>(`/game/${id}`),
   getRelatedGames: (id: string) => serverRequest<Game[]>(`/game/${id}/related`),
   getMyList: (page = 1, limit = 20) =>
-    serverRequest<GameListResponse>("/me/list", { query: { page: String(page), limit: String(limit) } }),
+    serverRequest<GameListResponse>("/me/list", {
+      query: { page: String(page), limit: String(limit) },
+    }),
   getMyGames: () => serverRequest<MyGame[]>("/me/game"),
   getMyGame: (id: string) => serverRequest<MyGame>(`/me/game/${id}`),
   getConnections: () => serverRequest<ConnectionStatus[]>("/me/connections"),
@@ -174,7 +197,8 @@ export const serverApi = {
 };
 
 export const browserApi = {
-  getSession: (signal?: AbortSignal) => browserRequest<User>("/auth/me", { signal }),
+  getSession: (signal?: AbortSignal) =>
+    browserRequest<User>("/auth/me", { signal }),
   logout: () => browserRequest<void>("/auth/logout", { method: "POST" }),
   /** `next` is a same-site path to return to; the API re-checks it. */
   startOAuth: (provider: OAuthProvider, next?: string) => {
@@ -185,23 +209,42 @@ export const browserApi = {
 
   getHome: () => browserRequest<HomeResponse>("/home"),
   getMasterOptions: () => browserRequest<MasterOption>("/master-option"),
-  getCategoryDetail: () => browserRequest<CategoryDetailResponse>("/category-detail"),
+  getCategoryDetail: () =>
+    browserRequest<CategoryDetailResponse>("/category-detail"),
   listGames: (filter: GameListFilter) =>
-    browserRequest<GameListResponse>("/game/list", { method: "POST", body: filter }),
+    browserRequest<GameListResponse>("/game/list", {
+      method: "POST",
+      body: filter,
+    }),
   suggestGames: (q: string, signal?: AbortSignal) =>
     browserRequest<SuggestResponse>("/game/suggest", { query: { q }, signal }),
   getGame: (id: string) => browserRequest<Game>(`/game/${id}`),
-  getRelatedGames: (id: string) => browserRequest<Game[]>(`/game/${id}/related`),
+  getRelatedGames: (id: string) =>
+    browserRequest<Game[]>(`/game/${id}/related`),
+
+  sendFeedback: (payload: FeedbackPayload) =>
+    browserRequest<{ id: string }>("/feedback", {
+      method: "POST",
+      body: payload,
+    }),
 
   trackGameEvent: (id: string, type: GameEventType) =>
-    browserRequest<void>(`/game/${id}/event`, { method: "POST", query: { type } }),
+    browserRequest<void>(`/game/${id}/event`, {
+      method: "POST",
+      query: { type },
+    }),
 
-  likeGame: (id: string) => browserRequest<void>(`/game/${id}/like`, { method: "PUT" }),
-  unlikeGame: (id: string) => browserRequest<void>(`/game/${id}/like`, { method: "DELETE" }),
+  likeGame: (id: string) =>
+    browserRequest<void>(`/game/${id}/like`, { method: "PUT" }),
+  unlikeGame: (id: string) =>
+    browserRequest<void>(`/game/${id}/like`, { method: "DELETE" }),
 
   getMyList: (page = 1, limit = 20) =>
-    browserRequest<GameListResponse>("/me/list", { query: { page: String(page), limit: String(limit) } }),
-  addToMyList: (id: string) => browserRequest<void>(`/me/list/${id}`, { method: "PUT" }),
+    browserRequest<GameListResponse>("/me/list", {
+      query: { page: String(page), limit: String(limit) },
+    }),
+  addToMyList: (id: string) =>
+    browserRequest<void>(`/me/list/${id}`, { method: "PUT" }),
   removeFromMyList: (id: string) =>
     browserRequest<void>(`/me/list/${id}`, { method: "DELETE" }),
 
@@ -219,10 +262,18 @@ export const browserApi = {
     const base = browserBaseUrl().replace(/\/$/, "");
     const form = new FormData();
     form.append("file", file);
-    const res = await fetch(`${base}${API_PREFIX}/me/avatar`, { method: "POST", body: form, credentials: "include" });
+    const res = await fetch(`${base}${API_PREFIX}/me/avatar`, {
+      method: "POST",
+      body: form,
+      credentials: "include",
+    });
     if (!res.ok) {
       const text = await res.text().catch(() => "");
-      throw new ApiError(res.status, text || `upload failed with ${res.status}`, text);
+      throw new ApiError(
+        res.status,
+        text || `upload failed with ${res.status}`,
+        text,
+      );
     }
     return (await res.json()) as User;
   },
@@ -230,7 +281,8 @@ export const browserApi = {
     browserRequest<void>(`/me/connection/${provider}`, { method: "DELETE" }),
   getConnections: () => browserRequest<ConnectionStatus[]>("/me/connections"),
   getSessions: () => browserRequest<SessionsSummary>("/me/sessions"),
-  logoutEverywhere: () => browserRequest<void>("/me/sessions", { method: "DELETE" }),
+  logoutEverywhere: () =>
+    browserRequest<void>("/me/sessions", { method: "DELETE" }),
 
   getMyGames: () => browserRequest<MyGame[]>("/me/game"),
   getMyGame: (id: string) => browserRequest<MyGame>(`/me/game/${id}`),
@@ -240,9 +292,13 @@ export const browserApi = {
       query: { publish },
       body: payload,
     }),
-  publishMyGame: (id: string) => browserRequest<MyGame>(`/me/game/${id}/publish`, { method: "POST" }),
+  publishMyGame: (id: string) =>
+    browserRequest<MyGame>(`/me/game/${id}/publish`, { method: "POST" }),
   unpublishMyGame: (id: string, keepalive = false) =>
-    browserRequest<MyGame>(`/me/game/${id}/unpublish`, { method: "POST", keepalive }),
+    browserRequest<MyGame>(`/me/game/${id}/unpublish`, {
+      method: "POST",
+      keepalive,
+    }),
   deleteMyGame: (id: string) =>
     browserRequest<void>(`/me/game/${id}`, { method: "DELETE" }),
 
@@ -250,18 +306,24 @@ export const browserApi = {
     const base = browserBaseUrl().replace(/\/$/, "");
     const form = new FormData();
     form.append("file", file);
-    const res = await fetch(`${base}${API_PREFIX}/me/game/screenshot?kind=${kind}`, {
-      method: "POST",
-      body: form,
-      credentials: "include",
-    });
+    const res = await fetch(
+      `${base}${API_PREFIX}/me/game/screenshot?kind=${kind}`,
+      {
+        method: "POST",
+        body: form,
+        credentials: "include",
+      },
+    );
     if (!res.ok) {
       const text = await res.text().catch(() => "");
-      throw new ApiError(res.status, text || `upload failed with ${res.status}`, text);
+      throw new ApiError(
+        res.status,
+        text || `upload failed with ${res.status}`,
+        text,
+      );
     }
     return (await res.json()) as { url: string };
   },
-
 
   getGameComments: (
     gameId: string,
@@ -276,7 +338,10 @@ export const browserApi = {
       body: payload,
     }),
   deleteComment: (commentId: string, keepalive = false) =>
-    browserRequest<void>(`/comment/${commentId}`, { method: "DELETE", keepalive }),
+    browserRequest<void>(`/comment/${commentId}`, {
+      method: "DELETE",
+      keepalive,
+    }),
   likeComment: (commentId: string) =>
     browserRequest<void>(`/comment/${commentId}/like`, { method: "PUT" }),
   unlikeComment: (commentId: string) =>

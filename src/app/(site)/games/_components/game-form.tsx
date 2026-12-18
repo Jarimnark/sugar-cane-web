@@ -10,8 +10,14 @@ import { GameCardPreview } from "@/components/ui/game-card";
 import { Icon } from "@/components/ui/icon";
 import { PageHead } from "@/components/ui/section";
 import { useToast } from "@/components/ui/toast";
+import { track } from "@/lib/analytics";
 import { ApiError, browserApi } from "@/lib/api";
-import { isPublished, MAX_DESCRIPTION_CHARS, MAX_NAME_CHARS, MAX_PITCH_CHARS } from "@/lib/catalog";
+import {
+  isPublished,
+  MAX_DESCRIPTION_CHARS,
+  MAX_NAME_CHARS,
+  MAX_PITCH_CHARS,
+} from "@/lib/catalog";
 import { editGameHref, gameHref } from "@/lib/routes";
 import { errorMessage, t } from "@/lib/strings";
 import type { MasterOption, MyGame } from "@/types/api";
@@ -43,11 +49,18 @@ interface GameFormProps {
 type Busy = "draft" | "publish" | "unpublish" | "delete" | null;
 
 /** Add game and Edit: four cards, a side checklist with Publish and Save draft, a live tile (design system: Add game and Edit). */
-export function GameForm({ options, game: initialGame, description = "", devName }: GameFormProps) {
+export function GameForm({
+  options,
+  game: initialGame,
+  description = "",
+  devName,
+}: GameFormProps) {
   const router = useRouter();
   const toast = useToast();
   const [game, setGame] = useState(initialGame);
-  const [values, setValues] = useState<FormValues>(() => toValues(initialGame, description));
+  const [values, setValues] = useState<FormValues>(() =>
+    toValues(initialGame, description),
+  );
   const [saved, setSaved] = useState(values);
   const [errors, setErrors] = useState<Errors>({});
   const [descChars, setDescChars] = useState(0);
@@ -55,7 +68,10 @@ export function GameForm({ options, game: initialGame, description = "", devName
   const [confirmDelete, setConfirmDelete] = useState(false);
   const scrollToError = useRef(false);
 
-  const dirty = useMemo(() => JSON.stringify(values) !== JSON.stringify(saved), [values, saved]);
+  const dirty = useMemo(
+    () => JSON.stringify(values) !== JSON.stringify(saved),
+    [values, saved],
+  );
   const leave = useLeaveGuard(dirty && busy === null);
   const published = game ? isPublished(game) : false;
   const done = checkDone(values);
@@ -77,16 +93,26 @@ export function GameForm({ options, game: initialGame, description = "", devName
       playStyleIds: ["play_style"],
     };
     const keys = clears[key];
-    if (keys) setErrors((e) => Object.fromEntries(Object.entries(e).filter(([k]) => !keys.includes(k as keyof Errors))));
+    if (keys)
+      setErrors((e) =>
+        Object.fromEntries(
+          Object.entries(e).filter(([k]) => !keys.includes(k as keyof Errors)),
+        ),
+      );
   }
 
   useEffect(() => {
     if (!scrollToError.current) return;
     scrollToError.current = false;
-    const first = document.querySelector<HTMLElement>(".hb-formpage__main [data-field-error], .hb-formpage__main .hb-field.is-error");
+    const first = document.querySelector<HTMLElement>(
+      ".hb-formpage__main [data-field-error], .hb-formpage__main .hb-field.is-error",
+    );
     if (!first) return;
     first.scrollIntoView({ behavior: "smooth", block: "center" });
-    (first.querySelector<HTMLElement>("[contenteditable='true']") ?? first.querySelector<HTMLElement>("input, textarea, button"))?.focus({ preventScroll: true });
+    (
+      first.querySelector<HTMLElement>("[contenteditable='true']") ??
+      first.querySelector<HTMLElement>("input, textarea, button")
+    )?.focus({ preventScroll: true });
   }, [errors]);
 
   function showErrors(next: Errors) {
@@ -102,14 +128,24 @@ export function GameForm({ options, game: initialGame, description = "", devName
     setErrors({});
     setBusy(publish ? "publish" : "draft");
     try {
-      const next = await browserApi.saveMyGame(toPayload(values, game), publish);
+      const next = await browserApi.saveMyGame(
+        toPayload(values, game),
+        publish,
+      );
       setSaved(values);
       if (publish) {
+        if (!published) track("publish");
         toast(published ? t.gameForm.saved : t.toast.published);
         router.push(gameHref(next));
         return;
       }
-      setGame((g) => ({ ...(g ?? next), ...next, genres: g?.genres, platforms: g?.platforms, play_styles: g?.play_styles }));
+      setGame((g) => ({
+        ...(g ?? next),
+        ...next,
+        genres: g?.genres,
+        platforms: g?.platforms,
+        play_styles: g?.play_styles,
+      }));
       toast(t.toast.draftSaved);
       if (!game) router.replace(editGameHref(next.id));
       setBusy(null);
@@ -119,7 +155,11 @@ export function GameForm({ options, game: initialGame, description = "", devName
         const marked: Errors = {};
         for (const f of err.fields) {
           const key = apiFieldKey(f);
-          if (key) marked[key] = key in t.gameForm.err ? t.gameForm.err[key as keyof typeof t.gameForm.err] as string : t.gameForm.err.invalid;
+          if (key)
+            marked[key] =
+              key in t.gameForm.err
+                ? (t.gameForm.err[key as keyof typeof t.gameForm.err] as string)
+                : t.gameForm.err.invalid;
         }
         if (Object.keys(marked).length) return showErrors(marked);
       }
@@ -158,19 +198,42 @@ export function GameForm({ options, game: initialGame, description = "", devName
   const publishLabel = published ? t.gameForm.save : t.action.publish;
   const buttons = (
     <>
-      <Button variant="play" block onClick={() => submit(true)} loading={busy === "publish"} disabled={busy !== null && busy !== "publish"}>
+      <Button
+        variant="play"
+        block
+        onClick={() => submit(true)}
+        loading={busy === "publish"}
+        disabled={busy !== null && busy !== "publish"}
+      >
         {publishLabel}
       </Button>
       {!published && (
-        <Button variant="secondary" block onClick={() => submit(false)} loading={busy === "draft"} disabled={busy !== null && busy !== "draft"}>
+        <Button
+          variant="secondary"
+          block
+          onClick={() => submit(false)}
+          loading={busy === "draft"}
+          disabled={busy !== null && busy !== "draft"}
+        >
           {t.action.saveDraft}
         </Button>
       )}
     </>
   );
 
-  const field = (key: "name" | "pitch", label: string, max: number, extra: { placeholder?: string; hint?: string } = {}) => (
-    <Field label={label} required error={errors[key]} hint={extra.hint} counter={`${values[key].length}/${max}`}>
+  const field = (
+    key: "name" | "pitch",
+    label: string,
+    max: number,
+    extra: { placeholder?: string; hint?: string } = {},
+  ) => (
+    <Field
+      label={label}
+      required
+      error={errors[key]}
+      hint={extra.hint}
+      counter={`${values[key].length}/${max}`}
+    >
       {({ id, describedBy, invalid }) => (
         <Input
           id={id}
@@ -186,8 +249,19 @@ export function GameForm({ options, game: initialGame, description = "", devName
     </Field>
   );
 
-  const link = (key: "linkWeb" | "linkAndroid" | "linkIos", errKey: "link_web" | "link_android" | "link_ios", label: string, placeholder: string) => (
-    <Field label={label} error={errors[errKey] ?? (errors.link && key === "linkWeb" ? errors.link : undefined)}>
+  const link = (
+    key: "linkWeb" | "linkAndroid" | "linkIos",
+    errKey: "link_web" | "link_android" | "link_ios",
+    label: string,
+    placeholder: string,
+  ) => (
+    <Field
+      label={label}
+      error={
+        errors[errKey] ??
+        (errors.link && key === "linkWeb" ? errors.link : undefined)
+      }
+    >
       {({ id, describedBy, invalid }) => (
         <Input
           id={id}
@@ -208,13 +282,22 @@ export function GameForm({ options, game: initialGame, description = "", devName
     <>
       <PageHead
         title={game ? values.name.trim() || game.name : t.gameForm.addTitle}
-        sub={!game ? t.gameForm.addSub : published ? t.gameForm.editSub : t.gameForm.editDraftSub}
+        sub={
+          !game
+            ? t.gameForm.addSub
+            : published
+              ? t.gameForm.editSub
+              : t.gameForm.editDraftSub
+        }
       />
       <div className="hb-formpage">
         <div className="hb-formpage__main">
           <FormCard title={t.gameForm.info}>
             {field("name", t.gameForm.name, MAX_NAME_CHARS)}
-            {field("pitch", t.gameForm.pitch, MAX_PITCH_CHARS, { placeholder: t.gameForm.pitchPlaceholder, hint: t.gameForm.pitchHint })}
+            {field("pitch", t.gameForm.pitch, MAX_PITCH_CHARS, {
+              placeholder: t.gameForm.pitchPlaceholder,
+              hint: t.gameForm.pitchHint,
+            })}
             <Field
               label={t.gameForm.description}
               optional
@@ -242,12 +325,22 @@ export function GameForm({ options, game: initialGame, description = "", devName
           <FormCard title={t.gameForm.links} sub={t.gameForm.linksSub}>
             <div className="hb-row2">
               {link("linkWeb", "link_web", "Web", "https://")}
-              {link("linkAndroid", "link_android", "Android", "https://play.google.com/…")}
+              {link(
+                "linkAndroid",
+                "link_android",
+                "Android",
+                "https://play.google.com/…",
+              )}
             </div>
             {link("linkIos", "link_ios", "iOS", "https://apps.apple.com/…")}
           </FormCard>
 
-          <CategoryCard options={options} values={values} errors={errors} set={set} />
+          <CategoryCard
+            options={options}
+            values={values}
+            errors={errors}
+            set={set}
+          />
         </div>
 
         <aside className="hb-formpage__aside">
@@ -264,7 +357,11 @@ export function GameForm({ options, game: initialGame, description = "", devName
               aria-valuemax={PUBLISH_CHECKS.length}
               aria-valuenow={doneCount}
             >
-              <span style={{ width: `${(doneCount / PUBLISH_CHECKS.length) * 100}%` }} />
+              <span
+                style={{
+                  width: `${(doneCount / PUBLISH_CHECKS.length) * 100}%`,
+                }}
+              />
             </div>
             <ul className="hb-checklist">
               {PUBLISH_CHECKS.map((k) => (
@@ -291,12 +388,23 @@ export function GameForm({ options, game: initialGame, description = "", devName
           {game && (
             <div className="hb-formpage__more">
               {published && (
-                <Button variant="secondary" size="sm" onClick={unpublish} loading={busy === "unpublish"} disabled={busy !== null}>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={unpublish}
+                  loading={busy === "unpublish"}
+                  disabled={busy !== null}
+                >
                   <Icon name="eye-off" />
                   {t.gameForm.unpublishGame}
                 </Button>
               )}
-              <Button variant="danger-ghost" size="sm" onClick={() => setConfirmDelete(true)} disabled={busy !== null}>
+              <Button
+                variant="danger-ghost"
+                size="sm"
+                onClick={() => setConfirmDelete(true)}
+                disabled={busy !== null}
+              >
                 <Icon name="trash" />
                 {t.gameForm.deleteGame}
               </Button>
@@ -307,11 +415,21 @@ export function GameForm({ options, game: initialGame, description = "", devName
 
       <div className="hb-actionbar hb-actionbar--split">
         {!published && (
-          <Button variant="secondary" onClick={() => submit(false)} loading={busy === "draft"} disabled={busy !== null && busy !== "draft"}>
+          <Button
+            variant="secondary"
+            onClick={() => submit(false)}
+            loading={busy === "draft"}
+            disabled={busy !== null && busy !== "draft"}
+          >
             {t.action.saveDraft}
           </Button>
         )}
-        <Button variant="play" onClick={() => submit(true)} loading={busy === "publish"} disabled={busy !== null && busy !== "publish"}>
+        <Button
+          variant="play"
+          onClick={() => submit(true)}
+          loading={busy === "publish"}
+          disabled={busy !== null && busy !== "publish"}
+        >
           {publishLabel}
         </Button>
       </div>

@@ -44,42 +44,79 @@ export function Header({ user, hideLogin }: HeaderProps) {
     }
   }
 
-  const loginHref = pathname === "/" ? "/login" : `/login?next=${encodeURIComponent(pathname)}`;
+  const loginHref =
+    pathname === "/" ? "/login" : `/login?next=${encodeURIComponent(pathname)}`;
 
   return (
     <>
       <header className="hb-header">
         <div className="hb-wrap hb-header__in">
-          <IconButton icon="back" label={t.nav.back} className="hb-header__back" onClick={back} />
+          <IconButton
+            icon="back"
+            label={t.nav.back}
+            className="hb-header__back"
+            onClick={back}
+          />
           <Link className="hb-logo" href="/">
             <HopbuMark />
             {t.brand}
           </Link>
           <nav className="hb-nav" aria-label="Main">
             {NAV.map((n) => (
-              <Link key={n.href} href={n.href} aria-current={isCurrent(pathname, n.href) ? "page" : undefined}>
+              <Link
+                key={n.href}
+                href={n.href}
+                aria-current={isCurrent(pathname, n.href) ? "page" : undefined}
+              >
                 {n.label}
               </Link>
             ))}
           </nav>
           <SearchBox />
           <div className="hb-header__end">
-            <IconButton icon="search" label={t.nav.search} className="hb-header__sbtn" onClick={() => setSearchOpen(true)} />
-            {user && (
-              <ButtonLink href="/games/new" size="sm" icon="plus" className="hb-header__add">
-                {t.nav.addGame}
-              </ButtonLink>
-            )}
+            <IconButton
+              icon="search"
+              label={t.nav.search}
+              className="hb-header__sbtn"
+              onClick={() => setSearchOpen(true)}
+            />
+            <ButtonLink
+              href="/games/new"
+              size="sm"
+              icon="plus"
+              className="hb-header__add"
+            >
+              {t.nav.addGame}
+            </ButtonLink>
             {user ? (
               <Menu
                 label={t.nav.menu}
                 triggerClassName="hb-avatar-btn"
-                trigger={<Avatar src={user.photo_url} name={user.display_name} />}
+                trigger={
+                  <Avatar src={user.photo_url} name={user.display_name} />
+                }
                 items={[
-                  { label: t.nav.profile, icon: "user", onSelect: () => router.push(userHref(user.id)) },
-                  { label: t.nav.myGames, icon: "pad", onSelect: () => router.push("/games/mine") },
-                  { label: t.nav.settings, icon: "settings", onSelect: () => router.push("/settings") },
-                  { label: t.nav.logout, icon: "logout", onSelect: logout, separated: true },
+                  {
+                    label: t.nav.profile,
+                    icon: "user",
+                    onSelect: () => router.push(userHref(user.id)),
+                  },
+                  {
+                    label: t.nav.myGames,
+                    icon: "pad",
+                    onSelect: () => router.push("/games/mine"),
+                  },
+                  {
+                    label: t.nav.settings,
+                    icon: "settings",
+                    onSelect: () => router.push("/settings"),
+                  },
+                  {
+                    label: t.nav.logout,
+                    icon: "logout",
+                    onSelect: logout,
+                    separated: true,
+                  },
                 ]}
               />
             ) : (
@@ -93,9 +130,18 @@ export function Header({ user, hideLogin }: HeaderProps) {
         </div>
       </header>
       {searchOpen && (
-        <div className="fixed inset-0 z-40 bg-bg" role="dialog" aria-modal="true" aria-label={t.nav.search}>
+        <div
+          className="fixed inset-0 z-40 bg-bg"
+          role="dialog"
+          aria-modal="true"
+          aria-label={t.nav.search}
+        >
           <div className="hb-wrap flex items-center gap-2 py-2">
-            <IconButton icon="back" label={t.action.close} onClick={() => setSearchOpen(false)} />
+            <IconButton
+              icon="back"
+              label={t.action.close}
+              onClick={() => setSearchOpen(false)}
+            />
             <div className="min-w-0 flex-1">
               <SearchBox autoFocus onDone={() => setSearchOpen(false)} />
             </div>
