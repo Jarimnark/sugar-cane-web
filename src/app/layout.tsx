@@ -5,10 +5,13 @@ import { IconSprite } from "@/components/ui/icon";
 import { THEME_SCRIPT } from "@/lib/theme-key";
 import "./globals.css";
 
+// No preload: next/font would preload every weight x subset (10 files) and most are not used on first paint,
+// so browsers warn and spend bandwidth on them. The @font-face CSS is in <head>; display: swap avoids blank text.
 const kanit = Kanit({
   subsets: ["thai", "latin"],
   weight: ["500", "600"],
   display: "swap",
+  preload: false,
   variable: "--font-kanit",
 });
 
@@ -16,6 +19,7 @@ const plex = IBM_Plex_Sans_Thai({
   subsets: ["thai", "latin"],
   weight: ["400", "500", "600"],
   display: "swap",
+  preload: false,
   variable: "--font-plex",
 });
 
