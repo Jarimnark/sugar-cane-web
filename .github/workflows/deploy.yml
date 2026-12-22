@@ -47,6 +47,10 @@ jobs:
     name: Build & Push
     needs: test
     runs-on: ubuntu-latest
+    # NEXT_PUBLIC_API_URL is baked into the bundle at build time, so the build
+    # must read it from the target environment (production on main, staging on
+    # develop). Environment secrets override the repo-level one.
+    environment: ${{ github.ref_name == 'main' && 'production' || 'staging' }}
     permissions:
       contents: read
       packages: write
