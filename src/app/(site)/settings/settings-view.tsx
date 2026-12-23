@@ -18,13 +18,16 @@ import { errorMessage, t } from "@/lib/strings";
 import { useTheme, type ThemeChoice } from "@/lib/theme";
 import type { ConnectionStatus, OAuthProvider, User } from "@/types/api";
 
-const PROVIDERS: OAuthProvider[] = ["google", "facebook", "discord"];
+const PROVIDER_ORDER: OAuthProvider[] = ["google", "facebook", "discord"];
+
 const SECTIONS = ["profile", "login", "theme", "account"] as const;
 type Section = (typeof SECTIONS)[number];
 
 interface SettingsViewProps {
   user: User;
   connections: ConnectionStatus[];
+  /** Providers the server can log in with (GET /auth/providers). */
+  providers: OAuthProvider[];
   deviceCount: number;
   publishedCount: number;
   /** Set after a successful Connect (the OAuth flow comes back with ?connected=). */
@@ -33,7 +36,7 @@ interface SettingsViewProps {
 }
 
 /** Cards in one column with a side nav on desktop; each card saves on its own (design system: Settings). */
-export function SettingsView({ user, connections, deviceCount, publishedCount, connected, error: errorProp }: SettingsViewProps) {
+export function SettingsView({ user, connections, providers, deviceCount, publishedCount, connected, error: errorProp }: SettingsViewProps) {
   const router = useRouter();
   const pathname = usePathname();
   const toast = useToast();
@@ -92,7 +95,7 @@ export function SettingsView({ user, connections, deviceCount, publishedCount, c
         <div className="hb-settings">
           {error && <Alert variant="error">{error}</Alert>}
           <ProfileCard user={user} />
-          <LoginCard connections={connections} />
+          <LoginCard connections={connections} providers={providers} />
           <ThemeCard />
           <AccountCard deviceCount={deviceCount} publishedCount={publishedCount} />
         </div>
@@ -209,7 +212,7 @@ function ProfileCard({ user }: { user: User }) {
   );
 }
 
-function LoginCard({ connections }: { connections: ConnectionStatus[] }) {
+function LoginCard({ connections, providers }: { connections: ConnectionStatus[]; providers: OAuthProvider[] }) {
   const toast = useToast();
   const [linked, setLinked] = useState(() => new Set(connections.filter((c) => c.linked).map((c) => c.provider)));
   const [busy, setBusy] = useState<OAuthProvider | null>(null);
@@ -230,7 +233,7 @@ function LoginCard({ connections }: { connections: ConnectionStatus[] }) {
   return (
     <Card id="login" title={t.settings.login} sub={t.settings.lastProvider}>
       <div>
-        {PROVIDERS.map((p) => {
+        {PROVIDER_ORDER.filter((p) => providers.includes(p) || linked.has(p)).map((p) => {
           const on = linked.has(p);
           const last = on && linked.size === 1;
           return (

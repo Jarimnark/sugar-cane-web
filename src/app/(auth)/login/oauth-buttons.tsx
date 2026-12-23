@@ -6,13 +6,11 @@ import { browserApi } from "@/lib/api";
 import { t } from "@/lib/strings";
 import type { OAuthProvider } from "@/types/api";
 
-const PROVIDERS: OAuthProvider[] = ["google", "facebook", "discord"];
-
 /** Official-style provider buttons (D36): logo left, label centred, the third column balances the logo. */
-export function OAuthButtons({ next }: { next?: string }) {
+export function OAuthButtons({ providers, next }: { providers: OAuthProvider[]; next?: string }) {
   return (
     <div className="hb-login__providers">
-      {PROVIDERS.map((p) => (
+      {providers.map((p) => (
         <button
           key={p}
           type="button"

@@ -166,6 +166,10 @@ export interface CreateProfilePayload {
 
 export type OAuthProvider = "google" | "facebook" | "discord";
 
+export interface OAuthProvidersResponse {
+  providers: OAuthProvider[];
+}
+
 export interface ConnectionStatus {
   provider: OAuthProvider;
   linked: boolean;
