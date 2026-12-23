@@ -29,6 +29,8 @@ function themeScriptHash(): Promise<string> {
 export async function contentSecurityPolicy(nonce: string, httpsPage: boolean): Promise<string> {
   const dev = process.env.NODE_ENV !== "production";
   const umami = originOf(process.env.UMAMI_SCRIPT_URL);
+  // Umami Cloud serves the script from cloud.umami.is but sends events to gateway.umami.is.
+  const umamiSend = originOf(process.env.UMAMI_CONNECT_URL);
   const api = originOf(process.env.NEXT_PUBLIC_API_URL);
 
   const directives: Record<string, (string | undefined | false)[]> = {
@@ -39,7 +41,7 @@ export async function contentSecurityPolicy(nonce: string, httpsPage: boolean): 
     // Avatars come from OAuth providers, thumbnails from game hosts, banners from the media bucket.
     "img-src": ["'self'", "data:", "blob:", "https:", !httpsPage && "http:"],
     "font-src": ["'self'"],
-    "connect-src": ["'self'", api, umami, dev && "ws:"],
+    "connect-src": ["'self'", api, umami, umamiSend, dev && "ws:"],
     "object-src": ["'none'"],
     "base-uri": ["'self'"],
     "form-action": ["'self'"],
