@@ -10,10 +10,15 @@ import { Switch } from "@/components/ui/field";
 import { Icon } from "@/components/ui/icon";
 import { Segmented } from "@/components/ui/tabs";
 import { usePendingActions, useToast } from "@/components/ui/toast";
+import { track } from "@/lib/analytics";
 import { browserApi } from "@/lib/api";
 import { compact, fmtDate, relTime } from "@/lib/format";
 import { errorMessage, t } from "@/lib/strings";
-import type { CommentListResponse, CommentSort, GameComment } from "@/types/api";
+import type {
+  CommentListResponse,
+  CommentSort,
+  GameComment,
+} from "@/types/api";
 
 const MAX = 500;
 const PAGE = 20;
@@ -43,12 +48,20 @@ export function Comments({ gameId, initial, isMember }: CommentsProps) {
   const pendingDelete = usePendingActions();
 
   const askLogin = () =>
-    toast(t.toast.loginToLike, { action: t.nav.login, onAction: () => router.push(`/login?next=${encodeURIComponent(pathname)}`) });
+    toast(t.toast.loginToLike, {
+      action: t.nav.login,
+      onAction: () =>
+        router.push(`/login?next=${encodeURIComponent(pathname)}`),
+    });
 
   async function load(nextSort: CommentSort, nextPage: number) {
     setLoading(true);
     try {
-      const res = await browserApi.getGameComments(gameId, { sort: nextSort, page: nextPage, limit: PAGE });
+      const res = await browserApi.getGameComments(gameId, {
+        sort: nextSort,
+        page: nextPage,
+        limit: PAGE,
+      });
       setItems((cur) => {
         if (nextPage === 1) return res.items;
         const seen = new Set(cur.map((c) => c.id));
@@ -78,7 +91,11 @@ export function Comments({ gameId, initial, isMember }: CommentsProps) {
     });
 
     function undo() {
-      setItems((cur) => (cur.some((x) => x.id === c.id) ? cur : [...cur.slice(0, index), c, ...cur.slice(index)]));
+      setItems((cur) =>
+        cur.some((x) => x.id === c.id)
+          ? cur
+          : [...cur.slice(0, index), c, ...cur.slice(index)],
+      );
       setCount((n) => n + 1);
     }
     toast(t.toast.commentDeleted, {
@@ -98,7 +115,14 @@ export function Comments({ gameId, initial, isMember }: CommentsProps) {
           {t.comment.heading}
           <small>{compact(count)}</small>
         </h2>
-        {count > 1 && <Segmented items={SORTS} value={sort} onChange={(s) => void load(s, 1)} label={t.browse.sort} />}
+        {count > 1 && (
+          <Segmented
+            items={SORTS}
+            value={sort}
+            onChange={(s) => void load(s, 1)}
+            label={t.browse.sort}
+          />
+        )}
       </div>
 
       <Composer
@@ -115,14 +139,24 @@ export function Comments({ gameId, initial, isMember }: CommentsProps) {
       ) : (
         <div>
           {items.map((c) => (
-            <CommentItem key={c.id} comment={c} isMember={isMember} onLoginNeeded={askLogin} onDelete={() => remove(c)} />
+            <CommentItem
+              key={c.id}
+              comment={c}
+              isMember={isMember}
+              onLoginNeeded={askLogin}
+              onDelete={() => remove(c)}
+            />
           ))}
         </div>
       )}
 
       {items.length < count && (
         <div className="hb-more">
-          <Button variant="secondary" loading={loading} onClick={() => void load(sort, page + 1)}>
+          <Button
+            variant="secondary"
+            loading={loading}
+            onClick={() => void load(sort, page + 1)}
+          >
             {t.action.seeMore}
           </Button>
         </div>
@@ -131,7 +165,15 @@ export function Comments({ gameId, initial, isMember }: CommentsProps) {
   );
 }
 
-function Composer({ gameId, isMember, onPosted }: { gameId: string; isMember: boolean; onPosted: (c: GameComment) => void }) {
+function Composer({
+  gameId,
+  isMember,
+  onPosted,
+}: {
+  gameId: string;
+  isMember: boolean;
+  onPosted: (c: GameComment) => void;
+}) {
   const toast = useToast();
   const pathname = usePathname();
   const hintId = useId();
@@ -144,8 +186,12 @@ function Composer({ gameId, isMember, onPosted }: { gameId: string; isMember: bo
     if (!trimmed || busy) return;
     setBusy(true);
     try {
-      const created = await browserApi.createComment(gameId, { content: trimmed, anonymous: !isMember || anonymous });
+      const created = await browserApi.createComment(gameId, {
+        content: trimmed,
+        anonymous: !isMember || anonymous,
+      });
       onPosted(created);
+      track("comment", { member: isMember && !anonymous });
       setText("");
       toast(t.toast.posted);
     } catch (err) {
@@ -169,11 +215,24 @@ function Composer({ gameId, isMember, onPosted }: { gameId: string; isMember: bo
       />
       <div className="hb-composer__bar">
         {isMember ? (
-          <Switch checked={anonymous} onChange={setAnonymous} label={t.comment.anonymous} describedBy={hintId} />
+          <Switch
+            checked={anonymous}
+            onChange={setAnonymous}
+            label={t.comment.anonymous}
+            describedBy={hintId}
+          />
         ) : (
           <span className="hb-composer__guest">
-            <Switch checked onChange={() => {}} label={t.comment.anonymous} disabled describedBy={hintId} />
-            <Link href={`/login?next=${encodeURIComponent(pathname)}`}>{t.comment.guestNote}</Link>
+            <Switch
+              checked
+              onChange={() => {}}
+              label={t.comment.anonymous}
+              disabled
+              describedBy={hintId}
+            />
+            <Link href={`/login?next=${encodeURIComponent(pathname)}`}>
+              {t.comment.guestNote}
+            </Link>
           </span>
         )}
         <span id={hintId} hidden>
@@ -183,7 +242,13 @@ function Composer({ gameId, isMember, onPosted }: { gameId: string; isMember: bo
           <span className="count">
             {text.length}/{MAX}
           </span>
-          <Button variant="primary" size="sm" disabled={!trimmed} loading={busy} onClick={() => void post()}>
+          <Button
+            variant="primary"
+            size="sm"
+            disabled={!trimmed}
+            loading={busy}
+            onClick={() => void post()}
+          >
             {t.action.post}
           </Button>
         </div>
@@ -199,7 +264,12 @@ interface CommentItemProps {
   onDelete: () => void;
 }
 
-function CommentItem({ comment: c, isMember, onLoginNeeded, onDelete }: CommentItemProps) {
+function CommentItem({
+  comment: c,
+  isMember,
+  onLoginNeeded,
+  onDelete,
+}: CommentItemProps) {
   const toast = useToast();
   const [liked, setLiked] = useState(c.liked);
   const [likes, setLikes] = useState(c.like_count);
@@ -214,7 +284,9 @@ function CommentItem({ comment: c, isMember, onLoginNeeded, onDelete }: CommentI
     setLiked(next);
     setLikes((n) => Math.max(0, n + (next ? 1 : -1)));
     try {
-      await (next ? browserApi.likeComment(c.id) : browserApi.unlikeComment(c.id));
+      await (next
+        ? browserApi.likeComment(c.id)
+        : browserApi.unlikeComment(c.id));
     } catch (err) {
       setLiked(!next);
       setLikes((n) => Math.max(0, n + (next ? -1 : 1)));
@@ -226,13 +298,24 @@ function CommentItem({ comment: c, isMember, onLoginNeeded, onDelete }: CommentI
 
   return (
     <article className="hb-comment">
-      <Avatar src={c.anonymous ? null : c.author_photo_url} name={c.anonymous ? undefined : name} />
+      <Avatar
+        src={c.anonymous ? null : c.author_photo_url}
+        name={c.anonymous ? undefined : name}
+      />
       <div>
         <div className="hb-comment__head">
-          <b>{c.is_own && !c.anonymous ? `${name} (${t.comment.you})` : name}</b>
+          <b>
+            {c.is_own && !c.anonymous ? `${name} (${t.comment.you})` : name}
+          </b>
           {/* Never mark an anonymous comment as the developer's. */}
-          {c.is_developer && !c.anonymous && <Badge variant="dev">{t.comment.developer}</Badge>}
-          <time dateTime={c.created_at} title={fmtDate(c.created_at)} suppressHydrationWarning>
+          {c.is_developer && !c.anonymous && (
+            <Badge variant="dev">{t.comment.developer}</Badge>
+          )}
+          <time
+            dateTime={c.created_at}
+            title={fmtDate(c.created_at)}
+            suppressHydrationWarning
+          >
             {relTime(c.created_at)}
           </time>
         </div>
@@ -249,7 +332,11 @@ function CommentItem({ comment: c, isMember, onLoginNeeded, onDelete }: CommentI
             {compact(likes)}
           </button>
           {c.is_own && (
-            <button type="button" className="hb-btn hb-btn--danger-ghost" onClick={onDelete}>
+            <button
+              type="button"
+              className="hb-btn hb-btn--danger-ghost"
+              onClick={onDelete}
+            >
               {t.action.delete}
             </button>
           )}

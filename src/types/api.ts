@@ -9,15 +9,10 @@ export interface User {
 }
 
 export type PlayStyleSlug =
-  | "casual"
-  | "co-op"
-  | "pvp"
-  | "pve"
-  | "story-driven"
-  | "fast-reflex"
-  | "brain";
+  "casual" | "co-op" | "pvp" | "pve" | "story-driven" | "fast-reflex" | "brain";
 
-export type PlayerCountSlug = "single-player" | "local-2p" | "online-multiplayer";
+export type PlayerCountSlug =
+  "single-player" | "local-2p" | "online-multiplayer";
 
 export interface Game {
   id: string;
@@ -213,6 +208,17 @@ export interface GameComment {
 export interface CommentListResponse {
   count: number;
   items: GameComment[];
+}
+
+export type FeedbackKind = "idea" | "listing";
+
+export interface FeedbackPayload {
+  kind: FeedbackKind;
+  message: string;
+  /** Required for "listing" so the team can reply. */
+  contact?: string;
+  /** Path the form was sent from. */
+  page?: string;
 }
 
 export interface CreateCommentPayload {

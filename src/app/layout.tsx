@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { Kanit, IBM_Plex_Sans_Thai, Roboto } from "next/font/google";
+import { Analytics } from "@/components/system/analytics";
 import { ToastProvider } from "@/components/ui/toast";
+import { openGraph, siteOrigin } from "@/lib/seo";
+import { t } from "@/lib/strings";
 import { IconSprite } from "@/components/ui/icon";
 import { THEME_SCRIPT } from "@/lib/theme-key";
 import "./globals.css";
@@ -32,20 +35,30 @@ const roboto = Roboto({
   variable: "--font-oauth",
 });
 
-export const metadata: Metadata = {
-  title: { default: "Hopbu", template: "%s | Hopbu" },
-  description: "ที่รวมเกมจากนักพัฒนาอินดี้ไทย เล่นได้ทันที กด Like และ Save เกมที่ชอบไว้ใน My list",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    metadataBase: await siteOrigin(),
+    title: { default: t.brand, template: `%s | ${t.brand}` },
+    description: t.site.description,
+    openGraph: openGraph(),
+    twitter: { card: "summary_large_image" },
+  };
+}
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="th" className={`${kanit.variable} ${plex.variable} ${roboto.variable}`} suppressHydrationWarning>
+    <html
+      lang="th"
+      className={`${kanit.variable} ${plex.variable} ${roboto.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body>
         <IconSprite />
         <ToastProvider>{children}</ToastProvider>
+        <Analytics />
       </body>
     </html>
   );

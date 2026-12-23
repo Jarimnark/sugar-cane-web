@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Alert } from "@/components/ui/states";
 import { safeNext } from "@/lib/routes";
 import { errorForCode, t } from "@/lib/strings";
@@ -22,6 +23,10 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
       {message && <Alert variant="error">{message}</Alert>}
       <OAuthButtons next={back === "/" ? undefined : back} />
       <small>{t.login.firstTime}</small>
+      <small>
+        {t.login.agree} <Link href="/terms">{t.nav.terms}</Link> {t.login.and}{" "}
+        <Link href="/privacy">{t.nav.privacy}</Link>
+      </small>
     </div>
   );
 }

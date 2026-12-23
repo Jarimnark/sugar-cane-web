@@ -87,6 +87,12 @@ pnpm test:e2e     # Playwright E2E (once configured)
 | `API_URL` | Server-side only | `http://localhost:8080` |
 | `NEXT_PUBLIC_API_URL` | Browser | `http://localhost:8080` |
 | `SITE_URL` | Server-side | `http://localhost:3000` |
+| `UMAMI_SCRIPT_URL` | Server-side, read per request; optional (analytics off when unset) | `https://cloud.umami.is/script.js` |
+| `UMAMI_WEBSITE_ID` | Server-side, read per request; optional | Umami website id |
+| `UMAMI_CONNECT_URL` | Server-side, read per request; optional. Where the Umami script sends events, allowed in CSP `connect-src` | `https://gateway.umami.is` |
+| `CONTACT_EMAIL` | Server-side, read per request; optional (Contact and Privacy show it when set) | `team@example.com` |
+
+`SITE_URL` is optional: share links fall back to the request host (Caddy keeps it). Analytics events go through `src/lib/analytics.ts` (`track()`), never `window.umami` directly.
 
 ## Testing
 

@@ -12,7 +12,14 @@ import { ScrollRow } from "@/components/ui/game-card";
 import { Icon } from "@/components/ui/icon";
 import { Alert } from "@/components/ui/states";
 import { ApiError, serverApi } from "@/lib/api";
-import { browseHref, editGameHref, isHttpUrl, playLinks, userHref } from "@/lib/routes";
+import { openGraph } from "@/lib/seo";
+import {
+  browseHref,
+  editGameHref,
+  isHttpUrl,
+  playLinks,
+  userHref,
+} from "@/lib/routes";
 import { t } from "@/lib/strings";
 import type { CommentListResponse, Game, User } from "@/types/api";
 import { Comments } from "./comments";
@@ -48,7 +55,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: game.name,
     description: game.pitch,
-    openGraph: { title: game.name, description: game.pitch, images: game.banner ? [game.banner] : undefined },
+    openGraph: openGraph({
+      title: game.name,
+      description: game.pitch || undefined,
+      image: game.banner || undefined,
+      type: "article",
+    }),
+    twitter: { card: "summary_large_image" },
   };
 }
 
@@ -56,7 +69,14 @@ export default async function GamePage({ params }: Props) {
   const game = await loadGame((await params).slug);
   const [related, comments, viewer] = await Promise.all([
     orEmpty(serverApi.getRelatedGames(game.id), [] as Game[]),
-    orEmpty(serverApi.getGameComments(game.id, { sort: "newest", page: 1, limit: 20 }), { count: 0, items: [] } as CommentListResponse),
+    orEmpty(
+      serverApi.getGameComments(game.id, {
+        sort: "newest",
+        page: 1,
+        limit: 20,
+      }),
+      { count: 0, items: [] } as CommentListResponse,
+    ),
     orEmpty(serverApi.getSession(), null as User | null),
   ]);
   const isOwner = viewer?.id === game.owner_id;
@@ -72,7 +92,12 @@ export default async function GamePage({ params }: Props) {
           <Alert
             variant="info"
             action={
-              <ButtonLink href={editGameHref(game.id)} variant="secondary" size="sm" icon="edit">
+              <ButtonLink
+                href={editGameHref(game.id)}
+                variant="secondary"
+                size="sm"
+                icon="edit"
+              >
                 {t.action.edit}
               </ButtonLink>
             }
@@ -88,11 +113,22 @@ export default async function GamePage({ params }: Props) {
             <Art src={game.banner} name={game.name} eager />
           </div>
           {(shots.length > 0 || videos.length > 0) && (
-            <div className="hb-gpage__shots" aria-label={t.game.media} role="list">
+            <div
+              className="hb-gpage__shots"
+              aria-label={t.game.media}
+              role="list"
+            >
               {videos.map((url) => {
                 const thumb = videoThumb(url);
                 return (
-                  <a key={url} href={url} target="_blank" rel="noopener noreferrer" role="listitem" aria-label={t.game.video}>
+                  <a
+                    key={url}
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    role="listitem"
+                    aria-label={t.game.video}
+                  >
                     {/* eslint-disable-next-line @next/next/no-img-element -- third-party video thumbnail */}
                     {thumb && <img src={thumb} alt="" loading="lazy" />}
                     <span className="hb-vid">
@@ -117,7 +153,13 @@ export default async function GamePage({ params }: Props) {
               <Avatar src={game.owner?.photo_url} size="sm" />
               <span>
                 {t.game.by}{" "}
-                {game.owner ? <Link href={userHref(game.owner.id)}>{game.dev || game.owner.display_name}</Link> : <b>{game.dev}</b>}
+                {game.owner ? (
+                  <Link href={userHref(game.owner.id)}>
+                    {game.dev || game.owner.display_name}
+                  </Link>
+                ) : (
+                  <b>{game.dev}</b>
+                )}
               </span>
             </div>
           )}
@@ -128,10 +170,21 @@ export default async function GamePage({ params }: Props) {
             </div>
           )}
           <div className="hb-gpage__react">
-            <Reactions gameId={game.id} likeCount={game.like_count} liked={game.liked} saved={game.saved} />
+            <Reactions
+              gameId={game.id}
+              likeCount={game.like_count}
+              liked={game.liked}
+              saved={game.saved}
+            />
             <ShareButton title={game.name} />
           </div>
           <Facts game={game} />
+          {!isOwner && (
+            <p className="hb-note">
+              {t.developers.claim}{" "}
+              <Link href="/contact#developers">{t.developers.claimLink}</Link>
+            </p>
+          )}
         </aside>
 
         <div className="hb-gpage__body">
@@ -140,10 +193,17 @@ export default async function GamePage({ params }: Props) {
               <h2 className="hb-h" id="details-h">
                 {t.game.details}
               </h2>
-              <div className="hb-prose" dangerouslySetInnerHTML={{ __html: description }} />
+              <div
+                className="hb-prose"
+                dangerouslySetInnerHTML={{ __html: description }}
+              />
             </section>
           )}
-          <Comments gameId={game.id} initial={comments} isMember={Boolean(viewer)} />
+          <Comments
+            gameId={game.id}
+            initial={comments}
+            isMember={Boolean(viewer)}
+          />
         </div>
 
         {related.length > 0 && (
@@ -164,14 +224,48 @@ export default async function GamePage({ params }: Props) {
 /** Every value links into Browse with that filter on. */
 function Facts({ game }: { game: Game }) {
   const rows: [string, ReactNode[]][] = [
-    [t.browse.group.genre, (game.genres ?? []).map((g) => <Tag key={g.slug} href={browseHref({ genre: [g.slug] })}>{g.name}</Tag>)],
-    [t.browse.group.platform, (game.platforms ?? []).map((p) => <Tag key={p.slug} href={browseHref({ platform: [p.slug] })}>{p.name}</Tag>)],
-    [t.browse.group.style, (game.play_styles ?? []).map((s) => <Tag key={s.slug} href={browseHref({ style: [s.slug] })}>{s.name}</Tag>)],
+    [
+      t.browse.group.genre,
+      (game.genres ?? []).map((g) => (
+        <Tag key={g.slug} href={browseHref({ genre: [g.slug] })}>
+          {g.name}
+        </Tag>
+      )),
+    ],
+    [
+      t.browse.group.platform,
+      (game.platforms ?? []).map((p) => (
+        <Tag key={p.slug} href={browseHref({ platform: [p.slug] })}>
+          {p.name}
+        </Tag>
+      )),
+    ],
+    [
+      t.browse.group.style,
+      (game.play_styles ?? []).map((s) => (
+        <Tag key={s.slug} href={browseHref({ style: [s.slug] })}>
+          {s.name}
+        </Tag>
+      )),
+    ],
     [
       t.browse.group.players,
-      game.players ? [<Tag key="p" href={browseHref({ players: [game.players] })}>{game.players_label ?? game.players}</Tag>] : [],
+      game.players
+        ? [
+            <Tag key="p" href={browseHref({ players: [game.players] })}>
+              {game.players_label ?? game.players}
+            </Tag>,
+          ]
+        : [],
     ],
-    [t.game.tag, (game.tags ?? []).map((tag) => <Tag key={tag} href={browseHref({ tag })}>{tag}</Tag>)],
+    [
+      t.game.tag,
+      (game.tags ?? []).map((tag) => (
+        <Tag key={tag} href={browseHref({ tag })}>
+          {tag}
+        </Tag>
+      )),
+    ],
   ];
   const shown = rows.filter(([, values]) => values.length > 0);
   if (shown.length === 0) return null;
