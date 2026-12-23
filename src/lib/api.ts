@@ -1,4 +1,5 @@
 import type {
+  OAuthProvidersResponse,
   CategoryDetailResponse,
   GameListResponse,
   CommentListResponse,
@@ -164,6 +165,7 @@ async function browserRequest<T>(path: string, options: RequestOptions = {}) {
 
 export const serverApi = {
   getSession: () => serverRequest<User>("/auth/me"),
+  getOAuthProviders: () => serverRequest<OAuthProvidersResponse>("/auth/providers"),
   getHome: () => serverRequest<HomeResponse>("/home"),
   getMasterOptions: () => serverRequest<MasterOption>("/master-option"),
   getDeveloper: (id: string) =>
