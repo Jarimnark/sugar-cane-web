@@ -1,208 +1,153 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useRef, useEffect } from "react";
-import { MOCK_CATEGORIES, MOCK_PLATFORMS } from "@/lib/mock-data";
-import MobileSidebar from "@/components/layout/mobile-sidebar";
+import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
+import HopbuMark from "@/components/brand/hopbu-mark";
+import { Avatar } from "@/components/ui/avatar";
+import { ButtonLink, IconButton } from "@/components/ui/button";
+import { Menu } from "@/components/ui/menu";
+import { browserApi } from "@/lib/api";
+import { userHref } from "@/lib/routes";
+import { isCurrent } from "@/lib/routes";
+import { t } from "@/lib/strings";
+import type { User } from "@/types/api";
+import { SearchBox } from "./search-box";
 
-export default function Header() {
-  const [catsOpen, setCatsOpen] = useState(false);
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const catsRef = useRef<HTMLDivElement>(null);
+const NAV = [
+  { href: "/", label: t.nav.home },
+  { href: "/browse", label: t.nav.browse },
+  { href: "/my-list", label: t.nav.myList },
+];
 
-  useEffect(() => {
-    function onOutsideClick(e: MouseEvent) {
-      if (catsRef.current && !catsRef.current.contains(e.target as Node)) {
-        setCatsOpen(false);
-      }
+interface HeaderProps {
+  user: User | null;
+  /** Login page: no Login button pointing at itself. */
+  hideLogin?: boolean;
+}
+
+export function Header({ user, hideLogin }: HeaderProps) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const [searchOpen, setSearchOpen] = useState(false);
+
+  function back() {
+    if (window.history.length > 1) router.back();
+    else router.push("/");
+  }
+
+  async function logout() {
+    try {
+      await browserApi.logout();
+    } finally {
+      window.location.href = "/";
     }
-    document.addEventListener("mousedown", onOutsideClick);
-    return () => document.removeEventListener("mousedown", onOutsideClick);
-  }, []);
+  }
 
-  const totalGames = MOCK_CATEGORIES.reduce((sum, c) => sum + c.count, 0);
+  const loginHref =
+    pathname === "/" ? "/login" : `/login?next=${encodeURIComponent(pathname)}`;
 
   return (
     <>
-      <header className="border-b border-border bg-bg sticky top-0 z-30">
-        <div className="max-w-340 mx-auto px-4 sm:px-6 lg:px-10 py-3.5 flex items-center gap-x-7">
-
-          {/* Logo */}
-          <Link
-            href="/"
-            aria-label="SugarCane home"
-            className="flex items-center gap-2.5 text-text shrink-0"
-          >
-            <SugarCaneIcon className="size-7.5" />
-            <span className="font-display font-extrabold text-2xl tracking-tight">SugarCane</span>
+      <header className="hb-header">
+        <div className="hb-wrap hb-header__in">
+          <IconButton
+            icon="back"
+            label={t.nav.back}
+            className="hb-header__back"
+            onClick={back}
+          />
+          <Link className="hb-logo" href="/">
+            <HopbuMark />
+            {t.brand}
           </Link>
-
-          {/* Desktop nav — hidden on mobile */}
-          <nav aria-label="Main" className="hidden lg:flex flex-wrap items-center gap-x-5.5 gap-y-1 font-semibold text-nav">
-
-            {/* Categories dropdown */}
-            <div className="relative" ref={catsRef}>
-              <button
-                type="button"
-                onClick={() => setCatsOpen((v) => !v)}
-                aria-expanded={catsOpen}
-                aria-haspopup="true"
-                className="h-11 px-1 bg-transparent border-0 text-muted hover:text-text text-nav font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+          <nav className="hb-nav" aria-label="Main">
+            {NAV.map((n) => (
+              <Link
+                key={n.href}
+                href={n.href}
+                aria-current={isCurrent(pathname, n.href) ? "page" : undefined}
               >
-                Categories
-                <ChevronDownIcon
-                  className={`size-3.5 transition-transform duration-150 ${catsOpen ? "rotate-180" : ""}`}
-                />
-              </button>
-
-              {catsOpen && (
-                <div className="absolute left-0 top-12 z-30 w-96 max-w-[calc(100vw-2rem)] bg-bg border border-border rounded-2xl shadow-xl p-2.5">
-                  <Link
-                    href="/browse"
-                    onClick={() => setCatsOpen(false)}
-                    className="flex justify-between items-center p-3 rounded-xl text-text font-bold border-b border-border"
-                  >
-                    All games
-                    <span className="text-muted font-semibold text-sm">{totalGames}</span>
-                  </Link>
-
-                  <span className="block px-3 pt-3 pb-1 text-muted text-xs font-bold tracking-widest uppercase">
-                    Genre
-                  </span>
-                  <div className="grid grid-cols-2 gap-0.5">
-                    {MOCK_CATEGORIES.map((cat) => (
-                      <Link
-                        key={cat.slug}
-                        href={`/browse?genre=${cat.slug}`}
-                        onClick={() => setCatsOpen(false)}
-                        className="flex justify-between items-center px-3 py-2.5 rounded-xl text-text text-nav font-semibold hover:bg-surface transition-colors"
-                      >
-                        {cat.label}
-                        <span className="text-muted text-xs">{cat.count}</span>
-                      </Link>
-                    ))}
-                  </div>
-
-                  <span className="block mt-1.5 px-3 pt-3 pb-1 border-t border-border text-muted text-xs font-bold tracking-widest uppercase">
-                    Platform
-                  </span>
-                  <div className="grid grid-cols-2 gap-0.5">
-                    {MOCK_PLATFORMS.map((p) => (
-                      <Link
-                        key={p.slug}
-                        href={`/browse?platform=${p.slug}`}
-                        onClick={() => setCatsOpen(false)}
-                        className="flex justify-between items-center px-3 py-2.5 rounded-xl text-text text-nav font-semibold hover:bg-surface transition-colors"
-                      >
-                        {p.label}
-                        <span className="text-muted text-xs">{p.count}</span>
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <Link href="/games/new" className="text-muted hover:text-text transition-colors">
-              Create New Game
-            </Link>
+                {n.label}
+              </Link>
+            ))}
           </nav>
-
-          {/* Desktop search — hidden on mobile */}
-          <div className="hidden lg:block flex-1 max-w-100">
-            <form role="search" action="/browse" className="flex items-center gap-2.5 bg-surface border border-border rounded-full pl-4 pr-1.5 h-11">
-              <SearchIcon className="size-4.5 text-muted shrink-0" />
-              <label htmlFor="header-search" className="sr-only">Search games by name</label>
-              <input
-                id="header-search"
-                name="q"
-                type="search"
-                autoComplete="off"
-                placeholder="Search games"
-                className="flex-1 min-w-0 bg-transparent border-0 outline-none text-text text-nav placeholder:text-muted"
+          <SearchBox />
+          <div className="hb-header__end">
+            <IconButton
+              icon="search"
+              label={t.nav.search}
+              className="hb-header__sbtn"
+              onClick={() => setSearchOpen(true)}
+            />
+            <ButtonLink
+              href="/games/new"
+              size="sm"
+              icon="plus"
+              className="hb-header__add"
+            >
+              {t.nav.addGame}
+            </ButtonLink>
+            {user ? (
+              <Menu
+                label={t.nav.menu}
+                triggerClassName="hb-avatar-btn"
+                trigger={
+                  <Avatar src={user.photo_url} name={user.display_name} />
+                }
+                items={[
+                  {
+                    label: t.nav.profile,
+                    icon: "user",
+                    onSelect: () => router.push(userHref(user.id)),
+                  },
+                  {
+                    label: t.nav.myGames,
+                    icon: "pad",
+                    onSelect: () => router.push("/games/mine"),
+                  },
+                  {
+                    label: t.nav.settings,
+                    icon: "settings",
+                    onSelect: () => router.push("/settings"),
+                  },
+                  {
+                    label: t.nav.logout,
+                    icon: "logout",
+                    onSelect: logout,
+                    separated: true,
+                  },
+                ]}
               />
-            </form>
+            ) : (
+              !hideLogin && (
+                <ButtonLink href={loginHref} variant="primary" size="sm">
+                  {t.nav.login}
+                </ButtonLink>
+              )
+            )}
           </div>
-
-          {/* Desktop right — hidden on mobile */}
-          <div className="hidden lg:flex items-center gap-3 ml-auto">
-            <Link
-              href="/my-list"
-              className="text-text text-nav font-semibold border border-border-strong rounded-full pl-4 pr-2 h-11 inline-flex items-center gap-2 hover:bg-surface transition-colors"
-            >
-              <BookmarkIcon className="size-4.5" />
-              My list
-              <span className="min-w-7 h-7 px-2 rounded-full bg-surface text-xs font-bold inline-flex items-center justify-center">
-                0
-              </span>
-            </Link>
-
-            <Link
-              href="/login"
-              className="bg-accent text-text font-bold text-nav rounded-full px-5 h-11 inline-flex items-center hover:opacity-90 transition-opacity"
-            >
-              Log in
-            </Link>
-          </div>
-
-          {/* Mobile hamburger — visible only on mobile */}
-          <button
-            type="button"
-            onClick={() => setSidebarOpen(true)}
-            aria-label="Open navigation menu"
-            aria-expanded={sidebarOpen}
-            className="lg:hidden ml-auto size-10 flex items-center justify-center rounded-full hover:bg-surface transition-colors cursor-pointer"
-          >
-            <HamburgerIcon className="size-5 text-text" />
-          </button>
-
         </div>
       </header>
-
-      <MobileSidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+      {searchOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-bg"
+          role="dialog"
+          aria-modal="true"
+          aria-label={t.nav.search}
+        >
+          <div className="hb-wrap flex items-center gap-2 py-2">
+            <IconButton
+              icon="back"
+              label={t.action.close}
+              onClick={() => setSearchOpen(false)}
+            />
+            <div className="min-w-0 flex-1">
+              <SearchBox autoFocus onDone={() => setSearchOpen(false)} />
+            </div>
+          </div>
+        </div>
+      )}
     </>
-  );
-}
-
-function SugarCaneIcon({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 32 32" fill="none" aria-hidden="true">
-      <rect x="9" y="3" width="6" height="26" rx="3" fill="#5CD068" />
-      <rect x="18" y="8" width="6" height="21" rx="3" fill="#5CD068" opacity="0.55" />
-      <path d="M9 11h6M9 19h6M18 16h6" stroke="#FFFFFF" strokeWidth="2" />
-    </svg>
-  );
-}
-
-function ChevronDownIcon({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M6 9l6 6 6-6" />
-    </svg>
-  );
-}
-
-function SearchIcon({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-      <circle cx="11" cy="11" r="7" />
-      <path d="m21 21-4.3-4.3" />
-    </svg>
-  );
-}
-
-function BookmarkIcon({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="#FFE07A" stroke="#B58900" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1z" />
-    </svg>
-  );
-}
-
-function HamburgerIcon({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-      <path d="M4 6h16M4 12h16M4 18h16" />
-    </svg>
   );
 }

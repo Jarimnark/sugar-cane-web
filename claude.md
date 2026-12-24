@@ -15,15 +15,14 @@ Backend is a Go API (`sugar-cane-service`) served at `API_URL` / `NEXT_PUBLIC_AP
 | Linting | ESLint |
 | Formatting | Prettier |
 | Testing | Playwright (E2E) |
-| Content editor | TBD — Tiptap (rich text) or Puck (block layout) |
+| Content editor | Tiptap rich text for game descriptions (`src/components/ui/rich-text.tsx`, decision D39); the API cleans HTML on save |
 
 ## Git workflow
 
 - `main` — production branch, always deployable
 - Feature work lives on branches cut from `main` or a `release/*` branch
 - Releases are cut by tagging (`git tag vX.Y.Z`)
-- **Always ask before creating a commit or PR** — never commit or push autonomously
-- **Exception (multi-agent coordinator):** in the worktree workflow documented in `TEAM.md`, the coordinator session may run `git commit`, `git merge`, `git rebase`, and `git push` on behalf of the user **after** receiving explicit per-step approval (e.g. an `AskUserQuestion` response of the form "approve as-is", "go ahead", or "confirm merge"). Approval is scoped to the single operation being proposed; a new operation requires a new approval.
+- Merge approvals are governed by `TEAM.md` (multi-agent workflow): the coordinator may commit, merge, rebase, and push after an explicit per-step human approval via `AskUserQuestion`. Destructive operations (`push --force`, `reset --hard`, branch deletion) still require fresh confirmation each time.
 
 ## Commands
 
@@ -88,6 +87,12 @@ pnpm test:e2e     # Playwright E2E (once configured)
 | `API_URL` | Server-side only | `http://localhost:8080` |
 | `NEXT_PUBLIC_API_URL` | Browser | `http://localhost:8080` |
 | `SITE_URL` | Server-side | `http://localhost:3000` |
+| `UMAMI_SCRIPT_URL` | Server-side, read per request; optional (analytics off when unset) | `https://cloud.umami.is/script.js` |
+| `UMAMI_WEBSITE_ID` | Server-side, read per request; optional | Umami website id |
+| `UMAMI_CONNECT_URL` | Server-side, read per request; optional. Where the Umami script sends events, allowed in CSP `connect-src` | `https://gateway.umami.is` |
+| `CONTACT_EMAIL` | Server-side, read per request; optional (Contact and Privacy show it when set) | `team@example.com` |
+
+`SITE_URL` is optional: share links fall back to the request host (Caddy keeps it). Analytics events go through `src/lib/analytics.ts` (`track()`), never `window.umami` directly.
 
 ## Testing
 

@@ -1,31 +1,42 @@
 import type { Metadata } from "next";
-import GameCard from "@/components/ui/game-card";
-import type { Game } from "@/types/api";
+import { RetryButton } from "@/components/system/retry";
+import { PageHead } from "@/components/ui/section";
+import { Alert } from "@/components/ui/states";
+import { serverApi } from "@/lib/api";
+import { browseHref, parseBrowseParams } from "@/lib/routes";
+import { t } from "@/lib/strings";
+import { PAGE_SIZE, toFilter } from "./browse-query";
+import { BrowseView } from "./browse-view";
 
-export const metadata: Metadata = {
-  title: "Browse",
-  description: "Browse all web games on SugarCane.",
-};
+export const metadata: Metadata = { title: t.browse.title };
 
-export default async function BrowsePage() {
-  const res = await fetch("http://localhost:3000/api/games", { cache: "no-store" }).catch(() => null);
-  const games: Game[] = res?.ok ? ((await res.json()) as { games: Game[] }).games : [];
+interface BrowsePageProps {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
 
+export default async function BrowsePage({ searchParams }: BrowsePageProps) {
+  const params = parseBrowseParams(await searchParams);
+  const data = await Promise.all([
+    serverApi.getCategoryDetail(),
+    serverApi.listGames({ ...toFilter(params), page: 1, limit: PAGE_SIZE }),
+  ]).catch(() => null);
+
+  if (!data) {
+    return (
+      <>
+        <PageHead title={t.browse.title} />
+        <Alert variant="error" action={<RetryButton />}>
+          {t.error.network}
+        </Alert>
+      </>
+    );
+  }
+
+  const [options, first] = data;
   return (
-    <div className="max-w-340 mx-auto px-4 sm:px-6 lg:px-10 py-10">
-      <h1 className="font-display font-extrabold text-3xl tracking-tight text-text mb-8">
-        Browse games
-      </h1>
-
-      {games.length === 0 ? (
-        <p className="text-muted">No games found.</p>
-      ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-          {games.map((game) => (
-            <GameCard key={game.id} game={game} showSave />
-          ))}
-        </div>
-      )}
-    </div>
+    <>
+      <PageHead title={t.browse.title} sub={t.browse.count(first.total)} />
+      <BrowseView href={browseHref(params)} params={params} options={options} first={first} />
+    </>
   );
 }

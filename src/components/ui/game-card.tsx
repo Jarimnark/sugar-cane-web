@@ -1,108 +1,99 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import Badge from "@/components/ui/badge";
+import type { ReactNode } from "react";
+import { useReactions } from "@/components/game/reactions";
+import { compact } from "@/lib/format";
+import { gameHref } from "@/lib/routes";
+import { t } from "@/lib/strings";
 import type { Game } from "@/types/api";
+import { Art } from "./art";
+import { Icon } from "./icon";
 
-interface GameCardProps {
-  game: Game;
-  showSave?: boolean;
-}
+type CardGame = Pick<Game, "id" | "slug" | "name" | "dev" | "banner" | "like_count" | "liked" | "saved">;
 
-export default function GameCard({ game, showSave = false }: GameCardProps) {
-  const [liked, setLiked] = useState(false);
-  const [likeCount, setLikeCount] = useState(game.likeCount);
-  const [saved, setSaved] = useState(false);
-  const [loading, setLoading] = useState(false);
-
-  async function toggleLike() {
-    if (loading) return;
-    setLoading(true);
-    try {
-      const res = await fetch(`/api/games/${game.slug}/like`, { method: "POST" });
-      const data = (await res.json()) as { liked: boolean; likeCount: number };
-      setLiked(data.liked);
-      setLikeCount(data.likeCount);
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  async function toggleSave() {
-    if (loading) return;
-    setLoading(true);
-    try {
-      const res = await fetch(`/api/games/${game.slug}/save`, { method: "POST" });
-      const data = (await res.json()) as { saved: boolean };
-      setSaved(data.saved);
-    } finally {
-      setLoading(false);
-    }
-  }
-
+/** Art and title open the game; Like and Save work in place (D35). Still no Play on tiles. */
+export function GameCard({ game, badge }: { game: CardGame; badge?: ReactNode }) {
+  const r = useReactions({ gameId: game.id, likeCount: game.like_count, liked: game.liked, saved: game.saved });
   return (
-    <article className="flex flex-col rounded-xl border border-border overflow-hidden bg-bg hover:shadow-lg transition-shadow">
-      <Link href={`/games/${game.slug}`} className="block h-36 shrink-0" tabIndex={-1} aria-hidden>
-        <div className="w-full h-full" style={{ backgroundColor: game.bg }} />
+    <article className="hb-gcard">
+      <Link href={gameHref(game)} className="hb-gcard__link">
+        <div className="hb-gcard__art">
+          <Art src={game.banner} name={game.name} />
+          {badge}
+        </div>
+        <div className="hb-gcard__title">{game.name}</div>
       </Link>
-
-      <div className="flex flex-col gap-2 p-4 flex-1">
-        <div className="flex items-start justify-between gap-2">
-          <Link
-            href={`/games/${game.slug}`}
-            className="font-semibold text-text text-sm leading-snug hover:underline line-clamp-2"
-          >
-            {game.name}
-          </Link>
-          {game.badge && (
-            <span className="shrink-0 rounded-full bg-accent/10 text-accent text-xs font-bold px-2 py-0.5">
-              {game.badge}
-            </span>
-          )}
-        </div>
-
-        <p className="text-xs text-muted line-clamp-2">{game.pitch}</p>
-
-        <div className="flex flex-wrap gap-1 mt-auto pt-2">
-          {game.genre.map((g) => (
-            <Badge key={g} label={g} variant="genre" />
-          ))}
-        </div>
-
-        <div className="flex items-center gap-2 mt-1">
-          <button
-            type="button"
-            onClick={toggleLike}
-            aria-label={liked ? "Unlike" : "Like"}
-            className="flex items-center gap-1 text-xs text-muted hover:text-text transition-colors cursor-pointer"
-          >
-            <HeartIcon filled={liked} className="w-3.5 h-3.5" />
-            {likeCount}
-          </button>
-
-          {showSave && (
-            <button
-              type="button"
-              onClick={toggleSave}
-              aria-label={saved ? "Remove from list" : "Save to list"}
-              className={`ml-auto text-xs font-semibold transition-colors cursor-pointer ${
-                saved ? "text-accent" : "text-muted hover:text-text"
-              }`}
-            >
-              {saved ? "Saved" : "Save"}
-            </button>
-          )}
-        </div>
+      <button
+        type="button"
+        className="hb-gcard__save"
+        aria-pressed={r.isSaved}
+        aria-label={`${t.action.save} ${game.name}`}
+        onClick={r.toggleSave}
+      >
+        <Icon name="bookmark" />
+      </button>
+      <div className="hb-gcard__meta">
+        <span>{game.dev}</span>
+        <button
+          type="button"
+          className="hb-gcard__like"
+          aria-pressed={r.isLiked}
+          aria-label={`${t.action.like} ${game.name} (${r.count})`}
+          onClick={r.toggleLike}
+        >
+          <Icon name="heart" />
+          <span>{compact(r.count)}</span>
+        </button>
       </div>
     </article>
   );
 }
 
-function HeartIcon({ filled, className }: { filled: boolean; className?: string }) {
+/** 2 / 3 / 4 / 5 tiles per row by the width of the nearest container. */
+export function GameGrid({ games }: { games: CardGame[] }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill={filled ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-    </svg>
+    <div className="hb-ggrid">
+      {games.map((g) => (
+        <GameCard key={g.id} game={g} />
+      ))}
+    </div>
+  );
+}
+
+/** Swipe row on phones; 3 / 4 / 5 tiles filling the row on wider screens. */
+export function ScrollRow({ games }: { games: CardGame[] }) {
+  return (
+    <div className="hb-row">
+      <div className="hb-row__track">
+        {games.map((g) => (
+          <GameCard key={g.id} game={g} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** The same tile drawn without links or buttons, for the form's live preview. */
+export function GameCardPreview({ game }: { game: Pick<Game, "name" | "dev" | "banner" | "like_count"> }) {
+  return (
+    <div className="hb-gcard" aria-hidden="true">
+      <div className="hb-gcard__link">
+        <div className="hb-gcard__art">
+          <Art src={game.banner} name={game.name} />
+        </div>
+        <div className="hb-gcard__title">{game.name}</div>
+      </div>
+      <span className="hb-gcard__save">
+        <Icon name="bookmark" />
+      </span>
+      <div className="hb-gcard__meta">
+        <span>{game.dev}</span>
+        <span className="hb-gcard__like">
+          <Icon name="heart" />
+          <span>{compact(game.like_count)}</span>
+        </span>
+      </div>
+    </div>
   );
 }

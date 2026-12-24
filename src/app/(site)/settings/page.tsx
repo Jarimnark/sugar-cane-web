@@ -1,16 +1,40 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { ApiError, serverApi } from "@/lib/api";
+import { isPublished } from "@/lib/catalog";
+import { loginProviders } from "@/lib/oauth";
+import { errorForCode, t } from "@/lib/strings";
+import { SettingsView } from "./settings-view";
 
-export const metadata: Metadata = {
-  title: "Account Settings",
-};
+export const metadata: Metadata = { title: t.settings.title };
+export const dynamic = "force-dynamic";
 
-export default function SettingsPage() {
+interface Props {
+  searchParams: Promise<{ connected?: string; error?: string }>;
+}
+
+export default async function SettingsPage({ searchParams }: Props) {
+  const sp = await searchParams;
+  const user = await serverApi.getSession().catch((err) => {
+    if (err instanceof ApiError && err.status === 401) redirect("/login?next=/settings");
+    throw err;
+  });
+  const [connections, sessions, games, providers] = await Promise.all([
+    serverApi.getConnections().catch(() => []),
+    serverApi.getSessions().catch(() => null),
+    serverApi.getMyGames().catch(() => []),
+    loginProviders(),
+  ]);
+
   return (
-    <div className="max-w-2xl mx-auto px-4 sm:px-6 py-10">
-      <h1 className="font-display font-extrabold text-3xl tracking-tight text-text mb-8">
-        Account settings
-      </h1>
-      <p className="text-muted">Settings form coming soon.</p>
-    </div>
+    <SettingsView
+      user={user}
+      connections={connections}
+      providers={providers}
+      deviceCount={sessions?.count ?? 1}
+      publishedCount={games.filter(isPublished).length}
+      connected={sp.connected}
+      error={errorForCode(sp.error)}
+    />
   );
 }
