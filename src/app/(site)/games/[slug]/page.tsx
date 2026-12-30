@@ -2,15 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache, type ReactNode } from "react";
+import { GameMedia } from "@/components/game/game-media";
 import { PlaySet } from "@/components/game/play-set";
 import { Reactions } from "@/components/game/reactions";
-import { Art } from "@/components/ui/art";
 import { Avatar } from "@/components/ui/avatar";
 import { ButtonLink } from "@/components/ui/button";
 import { Tag } from "@/components/ui/chip";
 import { ScrollRow } from "@/components/ui/game-card";
 import { ShelfCatStage } from "@/components/shelf/shelf-cat";
-import { Icon } from "@/components/ui/icon";
 import { Alert } from "@/components/ui/states";
 import { ApiError, serverApi } from "@/lib/api";
 import { openGraph } from "@/lib/seo";
@@ -25,7 +24,7 @@ import {
 import { t } from "@/lib/strings";
 import type { CommentListResponse, Game, User } from "@/types/api";
 import { Comments } from "./comments";
-import { descriptionHtml, videoThumb } from "@/lib/description";
+import { descriptionHtml, youtubeId } from "@/lib/description";
 import { PLAY_ANCHOR_ID, PlayBar } from "./play-bar";
 import { ShareButton } from "./share-button";
 import { ViewTracker } from "./view-tracker";
@@ -111,43 +110,12 @@ export default async function GamePage({ params }: Props) {
 
       <ShelfCatStage>
         <div className="hb-gpage">
-          <div className="hb-gpage__media">
-            <div className="hb-gpage__banner">
-              <Art src={game.banner} name={game.name} eager />
-            </div>
-            {(shots.length > 0 || videos.length > 0) && (
-              <div
-                className="hb-gpage__shots"
-                aria-label={t.game.media}
-                role="list"
-              >
-                {videos.map((url) => {
-                  const thumb = videoThumb(url);
-                  return (
-                    <a
-                      key={url}
-                      href={url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      role="listitem"
-                      aria-label={t.game.video}
-                    >
-                      {/* eslint-disable-next-line @next/next/no-img-element -- third-party video thumbnail */}
-                      {thumb && <img src={thumb} alt="" loading="lazy" />}
-                      <span className="hb-vid">
-                        <Icon name="play" filled />
-                      </span>
-                    </a>
-                  );
-                })}
-                {shots.map((src) => (
-                  <div key={src} role="listitem">
-                    <Art src={src} name={game.name} />
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+          <GameMedia
+            name={game.name}
+            banner={game.banner}
+            shots={shots}
+            videos={videos.map((url) => ({ url, youtubeId: youtubeId(url) }))}
+          />
 
           <aside className="hb-gpage__side">
             <h1>{game.name}</h1>
