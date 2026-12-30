@@ -4,7 +4,7 @@ import { Reactions } from "@/components/game/reactions";
 import { RetryButton } from "@/components/system/retry";
 import { DeveloperCard } from "@/components/site/developer-card";
 import { FeedbackCard } from "@/components/site/feedback";
-import { ShelfCatStage } from "@/components/home/shelf-cat";
+import { ShelfCatStage } from "@/components/shelf/shelf-cat";
 import { ButtonLink } from "@/components/ui/button";
 import { ScrollRow } from "@/components/ui/game-card";
 import { Hero } from "@/components/ui/hero";
