@@ -51,6 +51,7 @@ export function GameCardSkeletons({ count = 5 }: { count?: number }) {
       {Array.from({ length: count }, (_, i) => (
         <div key={i} className="grid gap-2.5">
           <Skeleton className="aspect-video rounded-md" />
+          <Skeleton className="hb-skel--plank" />
           <Skeleton className="h-4.5 w-3/4" />
           <Skeleton className="h-3.5 w-1/2" />
         </div>

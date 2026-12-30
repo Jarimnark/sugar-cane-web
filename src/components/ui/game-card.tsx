@@ -22,6 +22,7 @@ export function GameCard({ game, badge }: { game: CardGame; badge?: ReactNode })
           <Art src={game.banner} name={game.name} />
           {badge}
         </div>
+        <span className="hb-gcard__plank" aria-hidden="true" />
         <div className="hb-gcard__title">{game.name}</div>
       </Link>
       <button

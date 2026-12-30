@@ -244,6 +244,23 @@ fieldset.hb-fieldset legend { padding: 0; margin-bottom: 4px; }
 :is(.hb-gcard__art, .hb-grow__art, .hb-hero__art, .hb-upload-filled, .hb-suggest .thumb, .hb-avatar, .hb-thumbs > *, .hb-gpage__banner, .hb-gpage__shots > *, .hb-actionbar__thumb) > img { width: 100%; height: 100%; display: block; object-fit: cover; }
 .hb-gcard__art > img { transition: transform var(--dur-slow) var(--ease-out); }
 .hb-gcard__link:hover .hb-gcard__art > img { transform: scale(1.04); }
+/* Shelf (D43): every tile carries its own rounded piece of plank. Pieces overlap far enough that each hides its neighbour's rounded corners, so a row reads as one shelf with rounded ends. */
+.hb-gcard__art:has(+ .hb-gcard__plank) { border-radius: var(--radius-md) var(--radius-md) 3px 3px; }
+.hb-gcard__plank, .hb-skel.hb-skel--plank { display: block; height: 22px; margin: -10px -14px 4px; border-radius: 3px 3px 4px 4px; background: linear-gradient(var(--color-shelf) 0 14px, var(--color-shelf-edge) 14px); pointer-events: none; }
+
+/* Shelf cat (D43): one per page, drawn by script over .hb-cat-stage; decorative only. */
+.hb-cat-stage { position: relative; }
+.hb-cat { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; z-index: 5; }
+.hb-cat__ink { fill: var(--color-cat); }
+.hb-cat__tail { fill: none; stroke: var(--color-cat); stroke-linecap: round; stroke-linejoin: round; }
+.hb-cat__ear { fill: var(--color-cat); stroke: var(--color-cat); stroke-width: 5; stroke-linejoin: round; }
+.hb-cat__gloss { fill: #FFFFFF; opacity: .13; }
+.hb-cat__shine { fill: none; stroke: #FFFFFF; stroke-opacity: .16; stroke-width: 3.2; stroke-linecap: round; }
+.hb-cat__eye { fill: var(--color-cat-eye); }
+.hb-cat__pupil { fill: var(--color-cat-pupil); }
+.hb-cat__glint { fill: #FFFFFF; }
+.hb-cat__lid { fill: none; stroke: var(--color-cat-lid); stroke-linecap: round; }
+.hb-cat__blush { fill: var(--color-cat-blush); }
 
 /* Row list (My games): a container so rows stack on narrow widths; tabs above sit close */
 .hb-grows { container-type: inline-size; }
