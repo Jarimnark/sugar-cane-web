@@ -131,9 +131,15 @@ export function FeedbackCard({ id }: { id?: string }) {
 }
 
 /** Developers asking to change or remove a listing someone else added. */
-export function ListingRequestCard({ id }: { id?: string }) {
+export function ListingRequestCard({
+  id,
+  prefill = "",
+}: {
+  id?: string;
+  prefill?: string;
+}) {
   const { busy, sent, send } = useSend("listing");
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(prefill);
   const [contact, setContact] = useState("");
   const [errors, setErrors] = useState<{ message?: string; contact?: string }>(
     {},
@@ -141,13 +147,18 @@ export function ListingRequestCard({ id }: { id?: string }) {
 
   async function submit(e: FormEvent) {
     e.preventDefault();
+    const text = message.trim();
     const next = {
-      message: message.trim() ? undefined : t.feedback.errEmpty,
+      message: !text
+        ? t.feedback.errEmpty
+        : text === prefill.trim()
+          ? t.developers.errChange
+          : undefined,
       contact: contact.trim() ? undefined : t.developers.errContact,
     };
     setErrors(next);
     if (next.message || next.contact) return;
-    await send(message.trim(), contact.trim());
+    await send(text, contact.trim());
   }
 
   return (

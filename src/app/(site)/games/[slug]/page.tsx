@@ -18,6 +18,7 @@ import {
   browseHref,
   editGameHref,
   isHttpUrl,
+  listingRequestHref,
   playLinks,
   userHref,
 } from "@/lib/routes";
@@ -184,7 +185,9 @@ export default async function GamePage({ params }: Props) {
             {!isOwner && (
               <p className="hb-note">
                 {t.developers.claim}{" "}
-                <Link href="/contact#developers">{t.developers.claimLink}</Link>
+                <Link href={listingRequestHref(game)}>
+                  {t.developers.claimLink}
+                </Link>
               </p>
             )}
           </aside>

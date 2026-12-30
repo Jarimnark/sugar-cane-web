@@ -1,14 +1,30 @@
 import type { Metadata } from "next";
 import { contactEmail, DocPage } from "@/components/site/doc-page";
 import { FeedbackCard, ListingRequestCard } from "@/components/site/feedback";
+import { serverApi } from "@/lib/api";
+import { gameHref } from "@/lib/routes";
+import { t } from "@/lib/strings";
 
 export const metadata: Metadata = {
   title: "Contact",
   description: "ติดต่อทีม Hopbu ส่ง Feedback หรือขอแก้ไขและลบเกม",
 };
 
-export default async function ContactPage() {
-  const email = await contactEmail();
+interface Props {
+  searchParams: Promise<{ game?: string | string[] }>;
+}
+
+async function requestedGame(slug: string | string[] | undefined) {
+  if (typeof slug !== "string" || !slug) return undefined;
+  // The form still works without the game, so a bad link must not break the page.
+  return serverApi.getGame(encodeURIComponent(slug)).catch(() => undefined);
+}
+
+export default async function ContactPage({ searchParams }: Props) {
+  const [email, game] = await Promise.all([
+    contactEmail(),
+    searchParams.then((sp) => requestedGame(sp.game)),
+  ]);
   return (
     <DocPage title="Contact" sub="ติดต่อทีม Hopbu">
       <div className="hb-prose">
@@ -24,7 +40,14 @@ export default async function ContactPage() {
         )}
       </div>
       <FeedbackCard id="feedback" />
-      <ListingRequestCard id="developers" />
+      <ListingRequestCard
+        key={game?.id}
+        id="developers"
+        prefill={
+          game &&
+          t.developers.aboutGame(game.name, decodeURIComponent(gameHref(game)))
+        }
+      />
     </DocPage>
   );
 }
