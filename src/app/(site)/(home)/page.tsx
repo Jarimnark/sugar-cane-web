@@ -4,6 +4,7 @@ import { Reactions } from "@/components/game/reactions";
 import { RetryButton } from "@/components/system/retry";
 import { DeveloperCard } from "@/components/site/developer-card";
 import { FeedbackCard } from "@/components/site/feedback";
+import { ShelfCatStage } from "@/components/shelf/shelf-cat";
 import { ButtonLink } from "@/components/ui/button";
 import { ScrollRow } from "@/components/ui/game-card";
 import { Hero } from "@/components/ui/hero";
@@ -55,56 +56,58 @@ export default async function HomePage() {
   return (
     <>
       <h1 className="sr-only">Hopbu</h1>
-      <Hero
-        game={hero}
-        href={gameHref(hero)}
-        label={t.rank.trending}
-        meta={hero.genres?.[0] && <span>{hero.genres[0].name}</span>}
-        play={
-          playLinks(hero).length > 0 ? (
-            <PlaySet game={hero} />
-          ) : (
-            <ButtonLink href={gameHref(hero)} variant="primary">
-              {t.action.seeMore}
-            </ButtonLink>
-          )
-        }
-        reactions={
-          <Reactions
-            gameId={hero.id}
-            likeCount={hero.like_count}
-            liked={hero.liked}
-            saved={hero.saved}
-          />
-        }
-      />
-      {trending.length > 0 && (
-        <Section
-          id="trending"
-          title={t.rank.trending}
-          moreHref={browseHref({ sort: "popular" })}
-        >
-          <ScrollRow games={trending} />
-        </Section>
-      )}
-      {home.most_liked.length > 0 && (
-        <Section
-          id="most-liked"
-          title={t.rank.mostLiked}
-          moreHref={browseHref({ sort: "most_liked" })}
-        >
-          <ScrollRow games={home.most_liked} />
-        </Section>
-      )}
-      {home.new.length > 0 && (
-        <Section
-          id="new"
-          title={t.rank.new}
-          moreHref={browseHref({ sort: "newest" })}
-        >
-          <ScrollRow games={home.new} />
-        </Section>
-      )}
+      <ShelfCatStage>
+        <Hero
+          game={hero}
+          href={gameHref(hero)}
+          label={t.rank.trending}
+          meta={hero.genres?.[0] && <span>{hero.genres[0].name}</span>}
+          play={
+            playLinks(hero).length > 0 ? (
+              <PlaySet game={hero} />
+            ) : (
+              <ButtonLink href={gameHref(hero)} variant="primary">
+                {t.action.seeMore}
+              </ButtonLink>
+            )
+          }
+          reactions={
+            <Reactions
+              gameId={hero.id}
+              likeCount={hero.like_count}
+              liked={hero.liked}
+              saved={hero.saved}
+            />
+          }
+        />
+        {trending.length > 0 && (
+          <Section
+            id="trending"
+            title={t.rank.trending}
+            moreHref={browseHref({ sort: "popular" })}
+          >
+            <ScrollRow games={trending} />
+          </Section>
+        )}
+        {home.most_liked.length > 0 && (
+          <Section
+            id="most-liked"
+            title={t.rank.mostLiked}
+            moreHref={browseHref({ sort: "most_liked" })}
+          >
+            <ScrollRow games={home.most_liked} />
+          </Section>
+        )}
+        {home.new.length > 0 && (
+          <Section
+            id="new"
+            title={t.rank.new}
+            moreHref={browseHref({ sort: "newest" })}
+          >
+            <ScrollRow games={home.new} />
+          </Section>
+        )}
+      </ShelfCatStage>
       <div className="hb-sec hb-pair">
         <DeveloperCard />
         <FeedbackCard />

@@ -9,6 +9,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { ButtonLink } from "@/components/ui/button";
 import { Tag } from "@/components/ui/chip";
 import { ScrollRow } from "@/components/ui/game-card";
+import { ShelfCatStage } from "@/components/shelf/shelf-cat";
 import { Icon } from "@/components/ui/icon";
 import { Alert } from "@/components/ui/states";
 import { ApiError, serverApi } from "@/lib/api";
@@ -107,105 +108,106 @@ export default async function GamePage({ params }: Props) {
         </div>
       )}
 
-      <div className="hb-gpage">
-        <div className="hb-gpage__media">
-          <div className="hb-gpage__banner">
-            <Art src={game.banner} name={game.name} eager />
-          </div>
-          {(shots.length > 0 || videos.length > 0) && (
-            <div
-              className="hb-gpage__shots"
-              aria-label={t.game.media}
-              role="list"
-            >
-              {videos.map((url) => {
-                const thumb = videoThumb(url);
-                return (
-                  <a
-                    key={url}
-                    href={url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    role="listitem"
-                    aria-label={t.game.video}
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element -- third-party video thumbnail */}
-                    {thumb && <img src={thumb} alt="" loading="lazy" />}
-                    <span className="hb-vid">
-                      <Icon name="play" filled />
-                    </span>
-                  </a>
-                );
-              })}
-              {shots.map((src) => (
-                <div key={src} role="listitem">
-                  <Art src={src} name={game.name} />
-                </div>
-              ))}
+      <ShelfCatStage>
+        <div className="hb-gpage">
+          <div className="hb-gpage__media">
+            <div className="hb-gpage__banner">
+              <Art src={game.banner} name={game.name} eager />
             </div>
-          )}
-        </div>
-
-        <aside className="hb-gpage__side">
-          <h1>{game.name}</h1>
-          {(game.owner || game.dev) && (
-            <div className="hb-gpage__dev">
-              <Avatar src={game.owner?.photo_url} size="sm" />
-              <span>
-                {t.game.by}{" "}
-                {game.owner ? (
-                  <Link href={userHref(game.owner.id)}>
-                    {game.dev || game.owner.display_name}
-                  </Link>
-                ) : (
-                  <b>{game.dev}</b>
-                )}
-              </span>
-            </div>
-          )}
-          {game.pitch && <p className="hb-gpage__pitch">{game.pitch}</p>}
-          {playLinks(game).length > 0 && (
-            <div className="hb-gpage__play" id={PLAY_ANCHOR_ID}>
-              <PlaySet game={game} size="lg" />
-            </div>
-          )}
-          <div className="hb-gpage__react">
-            <Reactions
-              gameId={game.id}
-              likeCount={game.like_count}
-              liked={game.liked}
-              saved={game.saved}
-            />
-            <ShareButton title={game.name} />
-          </div>
-          <Facts game={game} />
-          {!isOwner && (
-            <p className="hb-note">
-              {t.developers.claim}{" "}
-              <Link href="/contact#developers">{t.developers.claimLink}</Link>
-            </p>
-          )}
-        </aside>
-
-        <div className="hb-gpage__body">
-          {description && (
-            <section aria-labelledby="details-h">
-              <h2 className="hb-h" id="details-h">
-                {t.game.details}
-              </h2>
+            {(shots.length > 0 || videos.length > 0) && (
               <div
-                className="hb-prose"
-                dangerouslySetInnerHTML={{ __html: description }}
-              />
-            </section>
-          )}
-          <Comments
-            gameId={game.id}
-            initial={comments}
-            isMember={Boolean(viewer)}
-          />
-        </div>
+                className="hb-gpage__shots"
+                aria-label={t.game.media}
+                role="list"
+              >
+                {videos.map((url) => {
+                  const thumb = videoThumb(url);
+                  return (
+                    <a
+                      key={url}
+                      href={url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      role="listitem"
+                      aria-label={t.game.video}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element -- third-party video thumbnail */}
+                      {thumb && <img src={thumb} alt="" loading="lazy" />}
+                      <span className="hb-vid">
+                        <Icon name="play" filled />
+                      </span>
+                    </a>
+                  );
+                })}
+                {shots.map((src) => (
+                  <div key={src} role="listitem">
+                    <Art src={src} name={game.name} />
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
 
+          <aside className="hb-gpage__side">
+            <h1>{game.name}</h1>
+            {(game.owner || game.dev) && (
+              <div className="hb-gpage__dev">
+                <Avatar src={game.owner?.photo_url} size="sm" />
+                <span>
+                  {t.game.by}{" "}
+                  {game.owner ? (
+                    <Link href={userHref(game.owner.id)}>
+                      {game.dev || game.owner.display_name}
+                    </Link>
+                  ) : (
+                    <b>{game.dev}</b>
+                  )}
+                </span>
+              </div>
+            )}
+            {game.pitch && <p className="hb-gpage__pitch">{game.pitch}</p>}
+            {playLinks(game).length > 0 && (
+              <div className="hb-gpage__play" id={PLAY_ANCHOR_ID}>
+                <PlaySet game={game} size="lg" />
+              </div>
+            )}
+            <div className="hb-gpage__react">
+              <Reactions
+                gameId={game.id}
+                likeCount={game.like_count}
+                liked={game.liked}
+                saved={game.saved}
+              />
+              <ShareButton title={game.name} />
+            </div>
+            <Facts game={game} />
+            {!isOwner && (
+              <p className="hb-note">
+                {t.developers.claim}{" "}
+                <Link href="/contact#developers">{t.developers.claimLink}</Link>
+              </p>
+            )}
+          </aside>
+
+          <div className="hb-gpage__body">
+            {description && (
+              <section aria-labelledby="details-h">
+                <h2 className="hb-h" id="details-h">
+                  {t.game.details}
+                </h2>
+                <div
+                  className="hb-prose"
+                  dangerouslySetInnerHTML={{ __html: description }}
+                />
+              </section>
+            )}
+            <Comments
+              gameId={game.id}
+              initial={comments}
+              isMember={Boolean(viewer)}
+            />
+          </div>
+        </div>
         {related.length > 0 && (
           <section className="hb-gpage__related" aria-labelledby="related-h">
             <div className="hb-sec__head">
@@ -214,7 +216,7 @@ export default async function GamePage({ params }: Props) {
             <ScrollRow games={related} />
           </section>
         )}
-      </div>
+      </ShelfCatStage>
 
       {playLinks(game).length > 0 && <PlayBar game={game} />}
     </>
