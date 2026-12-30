@@ -11,6 +11,11 @@ export function gameHref(game: Pick<Game, "id" | "slug">): string {
   return `/games/${encodeURIComponent(game.slug || game.id)}`;
 }
 
+/** The developer form on Contact, filled in with this game. */
+export function listingRequestHref(game: Pick<Game, "id" | "slug">): string {
+  return `/contact?game=${encodeURIComponent(game.slug || game.id)}#developers`;
+}
+
 export function editGameHref(id: string): string {
   return `/games/mine/${id}/edit`;
 }
