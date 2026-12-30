@@ -3,11 +3,12 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { LiquidCat, type CatParts } from "@/lib/liquid-cat";
 
-const COVER = ".hb-gcard__art";
-const SHELF = ".hb-row__track, .hb-ggrid";
+// The game banner is no perch: it starts right under the sticky header, which would hide the cat.
+const COVER = ".hb-gcard__art, .hb-gpage__shots > *";
+const SHELF = ".hb-row__track, .hb-ggrid, .hb-gpage__shots";
 const SLEEPY_FRAME_MS = 1000 / 24;
 
-/** Wraps Home and lets the shelf cat (D43) roam over it. Decorative: no focus, hidden from screen readers. */
+/** Lets the shelf cat (D43) roam over its children. It starts on the first cover. Decorative: no focus, hidden from screen readers. */
 export function ShelfCatStage({ children }: { children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
@@ -76,8 +77,8 @@ export function ShelfCatStage({ children }: { children: ReactNode }) {
       mouse = [e.clientX, e.clientY];
       const target = e.target instanceof Element ? e.target : null;
       const shelf = target?.closest(SHELF);
-      let best: HTMLElement | null = null;
-      if (shelf) {
+      let best = target?.closest<HTMLElement>(COVER) ?? null;
+      if (!best && shelf) {
         let near = Infinity;
         shelf.querySelectorAll<HTMLElement>(COVER).forEach((c) => {
           const r = c.getBoundingClientRect();

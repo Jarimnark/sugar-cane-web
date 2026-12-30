@@ -546,7 +546,7 @@ fieldset.hb-fieldset legend { padding: 0; margin-bottom: 4px; }
 .hb-sheet .actions .hb-btn { width: auto; flex: 1; }
 
 /* Game page */
-.hb-gpage { display: grid; gap: var(--space-6); grid-template-areas: "media" "side" "body" "related"; }
+.hb-gpage { display: grid; gap: var(--space-6); grid-template-areas: "media" "side" "body"; }
 .hb-gpage__media { grid-area: media; display: grid; gap: var(--space-3); min-width: 0; }
 .hb-gpage__banner { aspect-ratio: 16 / 9; border-radius: var(--radius-lg); overflow: hidden; }
 .hb-gpage__banner svg, .hb-gpage__shots svg { width: 100%; height: 100%; display: block; }
@@ -604,9 +604,10 @@ fieldset.hb-fieldset legend { padding: 0; margin-bottom: 4px; }
 .hb-prose .hb-tc-accent, .hb-prose .hb-tc-accent strong { color: var(--color-play); }
 .hb-prose .hb-tc-danger, .hb-prose .hb-tc-danger strong { color: var(--color-danger); }
 .hb-prose .hb-tc-warning, .hb-prose .hb-tc-warning strong { color: var(--color-warning); }
-.hb-gpage__related { grid-area: related; container-type: inline-size; min-width: 0; }
+/* Related sits after .hb-gpage, not inside it: the sticky side column may slide anywhere inside its grid, so inside it would cover Related when the side is taller than the body. */
+.hb-gpage__related { container-type: inline-size; min-width: 0; margin-top: var(--space-10); }
 @container app (min-width: 1024px) {
-  .hb-gpage { grid-template-columns: minmax(0, 1fr) 360px; grid-template-areas: "media side" "body side" "related related"; gap: var(--space-10) var(--space-10); }
+  .hb-gpage { grid-template-columns: minmax(0, 1fr) 360px; grid-template-areas: "media side" "body side"; gap: var(--space-10) var(--space-10); }
   .hb-gpage__side { position: sticky; top: 88px; align-self: start; }
   .hb-app .hb-gpage__side h1 { font-size: var(--text-h1); line-height: var(--lh-h1); }
   .hb-gpage__shots { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); }
