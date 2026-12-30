@@ -551,11 +551,17 @@ fieldset.hb-fieldset legend { padding: 0; margin-bottom: 4px; }
 .hb-gpage__banner { aspect-ratio: 16 / 9; border-radius: var(--radius-lg); overflow: hidden; }
 .hb-gpage__banner svg, .hb-gpage__shots svg { width: 100%; height: 100%; display: block; }
 .hb-gpage__shots { display: grid; grid-auto-flow: column; grid-auto-columns: 40%; gap: var(--space-2); overflow-x: auto; scrollbar-width: none; }
-.hb-gpage__shots > * { aspect-ratio: 16 / 9; border-radius: var(--radius-sm); overflow: hidden; background: var(--color-sunk); }
-/* A video in the strip: its thumbnail (or a plain tile) with a Play mark; opens the video in a new tab */
-.hb-gpage__shots > a { position: relative; display: block; background: var(--color-sunk); color: var(--color-text-2); }
+.hb-gpage__banner iframe { width: 100%; height: 100%; display: block; border: 0; background: #000; }
+/* The strip picks what the banner shows: the banner itself, a screenshot, or a YouTube video that plays there.
+   A video from any other site stays a link that opens in a new tab. */
+.hb-gpage__shots > * { position: relative; display: block; padding: 0; border: 0; aspect-ratio: 16 / 9; border-radius: var(--radius-sm); overflow: hidden; background: var(--color-sunk); color: var(--color-text-2); cursor: pointer; }
+.hb-gpage__shots > :focus-visible { outline-offset: -3px; }
+.hb-gpage__shots > ::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 3px transparent; transition: box-shadow var(--dur) var(--ease-out); pointer-events: none; }
+.hb-gpage__shots > [aria-pressed="true"]::after { box-shadow: inset 0 0 0 3px var(--color-text); }
+.hb-gpage__shots > [aria-pressed="false"] > img { opacity: .78; transition: opacity var(--dur) var(--ease-out); }
+.hb-gpage__shots > [aria-pressed="false"]:hover > img { opacity: 1; }
 .hb-gpage__shots .hb-vid { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(20, 20, 24, .28); color: #fff; transition: background var(--dur) var(--ease-out); }
-.hb-gpage__shots a:hover .hb-vid { background: rgba(20, 20, 24, .45); }
+.hb-gpage__shots > :hover .hb-vid { background: rgba(20, 20, 24, .45); }
 .hb-gpage__shots .hb-vid .ic { width: 40px; height: 40px; fill: currentColor; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .4)); }
 /* Comments heading: title + count on the left, Newest / Top on the right */
 .hb-gpage__chead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; margin-bottom: var(--space-4); }

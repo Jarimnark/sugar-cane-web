@@ -42,6 +42,8 @@ export async function contentSecurityPolicy(nonce: string, httpsPage: boolean): 
     "img-src": ["'self'", "data:", "blob:", "https:", !httpsPage && "http:"],
     "font-src": ["'self'"],
     "connect-src": ["'self'", api, umami, umamiSend, dev && "ws:"],
+    // Game pages play YouTube videos in place; the privacy-enhanced host sets no cookies until play.
+    "frame-src": ["https://www.youtube-nocookie.com"],
     "object-src": ["'none'"],
     "base-uri": ["'self'"],
     "form-action": ["'self'"],

@@ -80,14 +80,14 @@ export function descriptionHtml(raw: string): string {
     .join("");
 }
 
-/** YouTube thumbnail for a video link, or null for any other site. */
-export function videoThumb(url: string): string | null {
+/** YouTube video id of a link, or null for any other site. */
+export function youtubeId(url: string): string | null {
   try {
     const u = new URL(url);
     const host = u.hostname.replace(/^www\.|^m\./, "");
     const id =
       host === "youtu.be" ? u.pathname.slice(1) : host === "youtube.com" ? (u.searchParams.get("v") ?? u.pathname.split("/")[2]) : null;
-    return id && /^[\w-]{6,20}$/.test(id) ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : null;
+    return id && /^[\w-]{6,20}$/.test(id) ? id : null;
   } catch {
     return null;
   }
